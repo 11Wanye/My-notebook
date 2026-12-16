@@ -1,0 +1,45 @@
+/* 音素录音（mp3，相对网站根目录）。
+ * 键是音标。没有出现在这里的音没有合适的单独录音，
+ * 点击音标时改播该音的第一个例词，并标上「播放例词」。
+ * 作者、许可证和来源见同目录 CREDITS.md。
+ */
+window.NCE_IPA_AUDIO = {
+  "iː": "audio/ipa/i-long.mp3",
+  "ɪ": "audio/ipa/i-short.mp3",
+  "e": "audio/ipa/e.mp3",
+  "æ": "audio/ipa/ae.mp3",
+  "ɑː": "audio/ipa/ah-long.mp3",
+  "ɒ": "audio/ipa/o-short.mp3",
+  "ɔː": "audio/ipa/oh-long.mp3",
+  "ʊ": "audio/ipa/u-short.mp3",
+  "uː": "audio/ipa/u-long.mp3",
+  "ʌ": "audio/ipa/uh.mp3",
+  "ɜː": "audio/ipa/er.mp3",
+  "ə": "audio/ipa/schwa.mp3",
+  "p": "audio/ipa/p.mp3",
+  "b": "audio/ipa/b.mp3",
+  "t": "audio/ipa/t.mp3",
+  "d": "audio/ipa/d.mp3",
+  "k": "audio/ipa/k.mp3",
+  "g": "audio/ipa/g.mp3",
+  "f": "audio/ipa/f.mp3",
+  "v": "audio/ipa/v.mp3",
+  "θ": "audio/ipa/th.mp3",
+  "ð": "audio/ipa/dh.mp3",
+  "s": "audio/ipa/s.mp3",
+  "z": "audio/ipa/z.mp3",
+  "ʃ": "audio/ipa/sh.mp3",
+  "ʒ": "audio/ipa/zh.mp3",
+  "tʃ": "audio/ipa/ch.mp3",
+  "dʒ": "audio/ipa/dj.mp3",
+  "ts": "audio/ipa/ts.mp3",
+  "dz": "audio/ipa/dz.mp3",
+  "h": "audio/ipa/h.mp3",
+  "m": "audio/ipa/m.mp3",
+  "n": "audio/ipa/n.mp3",
+  "ŋ": "audio/ipa/ng.mp3",
+  "l": "audio/ipa/l.mp3",
+  "r": "audio/ipa/r.mp3",
+  "w": "audio/ipa/w.mp3",
+  "j": "audio/ipa/y.mp3"
+};

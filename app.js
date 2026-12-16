@@ -604,10 +604,10 @@ function buildPool() {
 }
 function saveQuiz() {
   if (!quiz) return;
-  store.set(KEY.quiz, { mode: quiz.mode, items: quiz.items, index: quiz.index, phase: quiz.phase, attempts: quiz.attempts });
+  store.set(KEY.quiz, { mode: quiz.mode, items: quiz.items, index: quiz.index, phase: quiz.phase, attempts: quiz.attempts, scored: quiz.scored || {} });
 }
 function newMixedQuiz() {
-  quiz = { mode: "mixed", items: shuffle(buildPool()).slice(0, QUIZ_SIZE), index: 0, phase: "ask", attempts: {} };
+  quiz = { mode: "mixed", items: shuffle(buildPool()).slice(0, QUIZ_SIZE), index: 0, phase: "ask", attempts: {}, scored: {} };
   saveQuiz();
   renderQuiz(false);
 }
@@ -615,13 +615,13 @@ function startWrongPractice() {
   showTab("today");
   const list = loadWrong();
   if (!list.length) {
-    quiz = { mode: "wrong", items: [], index: 0, phase: "ask", attempts: {} };
+    quiz = { mode: "wrong", items: [], index: 0, phase: "ask", attempts: {}, scored: {} };
     saveQuiz();
     renderQuiz(false);
     return;
   }
   const items = shuffle(list).slice(0, QUIZ_SIZE).map(w => qItem(w));
-  quiz = { mode: "wrong", items, index: 0, phase: "ask", attempts: {} };
+  quiz = { mode: "wrong", items, index: 0, phase: "ask", attempts: {}, scored: {} };
   saveQuiz();
   renderQuiz(true);
 }
@@ -750,21 +750,36 @@ function renderQuiz(focus) {
     showFeedback($("#feedback"), $("#fbHead"), $("#fbAnswer"), $("#fbHint"), input, item, input.value);
   }
 }
-function checkQuiz() {
+/* 同一题再交一次时，用输入框里现在的字判分，不要把上一次的答案写回去。
+ * scored 只记第一次，避免「再试一次」把今日题数加两次。 */
+function dropFreshWrong(id) {
+  const list = loadWrong();
+  const next = list.filter(w => !(w.id === id && !(w.streak || 0)));
+  if (next.length === list.length) return;
+  store.set(KEY.wrong, next);
+  renderWrong();
+  renderStats();
+}
+function checkQuiz(typed) {
   if (!quiz || quiz.phase === "done" || !quiz.items.length) return;
-  const item = quiz.items[quiz.index];
-  const val = $("#answerInput").value;
+  const input = document.getElementById("answerInput");
+  const val = typed != null ? String(typed) : input.value;
   if (!val.trim()) return;
+  const item = quiz.items[quiz.index];
   const key = String(quiz.index);
-  if (!quiz.attempts[key]) {
-    const ok = itemMatches(val, item);
-    quiz.attempts[key] = { ok, input: val };
+  const ok = itemMatches(val, item);
+  if (!quiz.scored) quiz.scored = {};
+  const first = !quiz.scored[key];
+  quiz.attempts[key] = { ok: ok, input: val };
+  if (first) {
+    quiz.scored[key] = true;
     if (quiz.mode === "wrong") {
       if (ok) markWrongCorrect(item.id); else addWrong(item);
     } else if (!ok) addWrong(item);
     bumpQuestion(ok);
-  }
+  } else if (ok && quiz.mode !== "wrong") dropFreshWrong(item.id);
   quiz.phase = "feedback";
+  input.value = val;
   saveQuiz();
   renderQuiz(false);
 }
@@ -776,10 +791,23 @@ function nextQuiz() {
   renderQuiz(true);
 }
 function retryQuiz() {
-  if (!quiz) return;
+  if (!quiz || quiz.phase === "done") return;
   quiz.phase = "ask";
   saveQuiz();
   renderQuiz(true);
+}
+function bindEnter(input, act) {
+  let held = false;
+  input.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.repeat || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    if (held) return;
+    held = true;
+    act(input.value);
+  });
+  input.addEventListener("keyup", function (e) {
+    if (e.key === "Enter") held = false;
+  });
 }
 
 /* ---------- 问句框架 ---------- */
@@ -1296,12 +1324,12 @@ function makeVerbQuestion(v, form) {
 }
 function saveVq() {
   if (!vq) return;
-  store.set(KEY.vq, { items: vq.items, index: vq.index, phase: vq.phase, attempts: vq.attempts, form: verbForm });
+  store.set(KEY.vq, { items: vq.items, index: vq.index, phase: vq.phase, attempts: vq.attempts, scored: vq.scored || {}, form: verbForm });
 }
 function newVerbQuiz() {
   vq = {
     items: shuffle(NCE_VERBS).slice(0, QUIZ_SIZE).map(v => makeVerbQuestion(v, verbForm)),
-    index: 0, phase: "ask", attempts: {}
+    index: 0, phase: "ask", attempts: {}, scored: {}
   };
   saveVq();
   renderVerbQuiz();
@@ -1456,19 +1484,24 @@ function setVerbView(mode) {
   if (!vq) newVerbQuiz();
   else renderVerbQuiz();
 }
-function checkVerb() {
+function checkVerb(typed) {
   if (!vq || vq.phase === "done") return;
-  const item = vq.items[vq.index];
-  const val = $("#verbInput").value;
+  const input = document.getElementById("verbInput");
+  const val = typed != null ? String(typed) : input.value;
   if (!val.trim()) return;
+  const item = vq.items[vq.index];
   const key = String(vq.index);
-  if (!vq.attempts[key]) {
-    const ok = itemMatches(val, item);
-    vq.attempts[key] = { ok, input: val };
+  const ok = itemMatches(val, item);
+  if (!vq.scored) vq.scored = {};
+  const first = !vq.scored[key];
+  vq.attempts[key] = { ok: ok, input: val };
+  if (first) {
+    vq.scored[key] = true;
     if (!ok) addWrong(item);
     bumpQuestion(ok);
-  }
+  } else if (ok) dropFreshWrong(item.id);
   vq.phase = "feedback";
+  input.value = val;
   saveVq();
   renderVerbQuiz();
 }
@@ -1491,7 +1524,39 @@ function retryVerb() {
 /* ---------- 音标 ---------- */
 let ipaSelected = (window.NCE_IPA && NCE_IPA[0] && NCE_IPA[0].ipa) || "iː";
 let ear = null;
+let ipaAudio = null;
 
+function ipaRecording(symbol) {
+  const map = window.NCE_IPA_AUDIO || {};
+  return map[symbol] || "";
+}
+function playIpa(symbol, btn) {
+  const s = NCE_IPA.find(x => x.ipa === symbol);
+  if (!s) return;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (ipaAudio) { ipaAudio.pause(); ipaAudio = null; }
+  const file = ipaRecording(symbol);
+  if (file) {
+    const audio = new Audio(file);
+    ipaAudio = audio;
+    if (btn) btn.classList.add("playing");
+    const done = () => {
+      if (btn) btn.classList.remove("playing");
+      if (ipaAudio === audio) ipaAudio = null;
+    };
+    audio.onended = done;
+    audio.onerror = () => {
+      done();
+      const word = s.examples && s.examples[0] && s.examples[0].word;
+      if (word) speak(word, 0.9, btn);
+    };
+    const started = audio.play();
+    if (started && typeof started.catch === "function") started.catch(done);
+    return;
+  }
+  const word = s.examples && s.examples[0] && s.examples[0].word;
+  if (word) speak(word, 0.9, btn);
+}
 function ipaTile(s) {
   const b = document.createElement("button");
   b.type = "button";
@@ -1502,7 +1567,17 @@ function ipaTile(s) {
     sm.textContent = s.voice;
     b.append(sm);
   }
-  b.onclick = () => { ipaSelected = s.ipa; renderIpa(); };
+  if (!ipaRecording(s.ipa)) {
+    const note = document.createElement("small");
+    note.className = "ipa-fallback";
+    note.textContent = "播放例词";
+    b.append(note);
+  }
+  b.onclick = () => {
+    ipaSelected = s.ipa;
+    renderIpa();
+    playIpa(s.ipa);
+  };
   return b;
 }
 function renderIpa() {
@@ -1541,16 +1616,32 @@ function renderIpaDetail() {
   const s = NCE_IPA.find(x => x.ipa === ipaSelected) || NCE_IPA[0];
   const box = $("#ipaDetail");
   box.textContent = "";
+  const head = document.createElement("div");
+  head.className = "ipa-head";
   const sym = document.createElement("div");
   sym.className = "ipa-symbol";
   sym.textContent = "/" + s.ipa + "/";
+  const replay = document.createElement("button");
+  replay.type = "button";
+  replay.className = "speak";
+  replay.innerHTML = SPEAKER_SVG;
+  replay.setAttribute("aria-label", ipaRecording(s.ipa) ? "再听这个音" : "播放例词");
+  replay.onclick = e => { e.stopPropagation(); playIpa(s.ipa, replay); };
+  head.append(sym, replay);
   const meta = document.createElement("div");
   meta.className = "muted";
   meta.textContent = s.group + (s.voice ? " · " + s.voice + "辅音" : "") + " · 常见拼写：" + s.spellings;
+  box.append(head);
+  if (!ipaRecording(s.ipa) && s.examples && s.examples[0]) {
+    const note = document.createElement("div");
+    note.className = "muted small-txt";
+    note.textContent = "播放例词 " + s.examples[0].word + "（没有单独的音素录音）";
+    box.append(note);
+  }
   const tip = document.createElement("div");
   tip.className = "ipa-tip";
   tip.textContent = s.tip;
-  box.append(sym, meta, tip);
+  box.append(meta, tip);
   if (s.contrast) {
     const c = document.createElement("div");
     c.className = "frame-tip";
@@ -1608,7 +1699,7 @@ function renderEar(autoplay) {
   if (!canSpeak()) {
     const note = document.createElement("p");
     note.className = "muted";
-    note.textContent = "这台浏览器没有英语朗读。音标页的喇叭也读不出来，可以换 Chrome 或 Edge 再试。";
+    note.textContent = "这台浏览器没有英语朗读。例词和听音题会没声音；点音标仍会播放已经下载的录音。";
     box.append(note);
   }
   if (!ear) {
@@ -1723,6 +1814,8 @@ function init() {
   if (saved && Array.isArray(saved.items)) {
     quiz = saved;
     quiz.attempts = quiz.attempts || {};
+    quiz.scored = quiz.scored || {};
+    if (!Object.keys(quiz.scored).length) Object.keys(quiz.attempts).forEach(k => { quiz.scored[k] = true; });
     if (quiz.phase === "feedback" && !quiz.attempts[String(quiz.index)]) quiz.phase = "ask";
     renderQuiz(false);
   } else newMixedQuiz();
@@ -1731,22 +1824,32 @@ function init() {
   if (savedV && Array.isArray(savedV.items)) {
     vq = savedV;
     vq.attempts = vq.attempts || {};
+    vq.scored = vq.scored || {};
+    if (!Object.keys(vq.scored).length) Object.keys(vq.attempts).forEach(k => { vq.scored[k] = true; });
     if (savedV.form) verbForm = savedV.form;
     if (vq.phase === "feedback" && !vq.attempts[String(vq.index)]) vq.phase = "ask";
   }
 
   $$(".tab").forEach(t => t.onclick = () => showTab(t.dataset.tab));
-  $("#submitBtn").onclick = checkQuiz;
+  let quizSnap = null;
+  $("#submitBtn").addEventListener("mousedown", () => { quizSnap = document.getElementById("answerInput").value; });
+  $("#submitBtn").onclick = () => {
+    const typed = quizSnap != null ? quizSnap : document.getElementById("answerInput").value;
+    quizSnap = null;
+    checkQuiz(typed);
+  };
   $("#nextBtn").onclick = nextQuiz;
   $("#retryBtn").onclick = retryQuiz;
-  $("#answerInput").addEventListener("keydown", e => {
-    if (e.key === "Enter") { quiz && quiz.phase === "feedback" ? nextQuiz() : checkQuiz(); }
+  bindEnter($("#answerInput"), typed => {
+    if (!quiz || quiz.phase === "done") return;
+    if (quiz.phase === "feedback") nextQuiz();
+    else checkQuiz(typed);
   });
   $("#practiceWrong").onclick = startWrongPractice;
 
   $("#frameSubmit").onclick = checkFrame;
   $("#nextWord").onclick = nextFrameWord;
-  $("#frameInput").addEventListener("keydown", e => { if (e.key === "Enter") checkFrame(); });
+  bindEnter($("#frameInput"), () => checkFrame());
 
   $("#flash").onclick = flipCard;
   $("#flash").addEventListener("keydown", e => {
@@ -1759,7 +1862,7 @@ function init() {
   $("#cardAgain").onclick = () => rebuildDeck(true);
 
   $("#picSubmit").onclick = checkPic;
-  $("#picInput").addEventListener("keydown", e => { if (e.key === "Enter") checkPic(); });
+  bindEnter($("#picInput"), () => checkPic());
   $("#selfYes").onclick = () => selfEval(true);
   $("#selfNo").onclick = () => selfEval(false);
   $("#picPrev").onclick = () => { pi = (pi + NCE_PICTURES.length - 1) % NCE_PICTURES.length; renderPic(); };
@@ -1805,11 +1908,19 @@ function init() {
 
   $$("#verbMode .chip").forEach(c => c.onclick = () => setVerbView(c.dataset.mode));
   $("#verbSearch").addEventListener("input", renderVerbTable);
-  $("#verbSubmit").onclick = checkVerb;
+  let verbSnap = null;
+  $("#verbSubmit").addEventListener("mousedown", () => { verbSnap = document.getElementById("verbInput").value; });
+  $("#verbSubmit").onclick = () => {
+    const typed = verbSnap != null ? verbSnap : document.getElementById("verbInput").value;
+    verbSnap = null;
+    checkVerb(typed);
+  };
   $("#verbNext").onclick = nextVerb;
   $("#verbRetry").onclick = retryVerb;
-  $("#verbInput").addEventListener("keydown", e => {
-    if (e.key === "Enter") { vq && vq.phase === "feedback" ? nextVerb() : checkVerb(); }
+  bindEnter($("#verbInput"), typed => {
+    if (!vq || vq.phase === "done") return;
+    if (vq.phase === "feedback") nextVerb();
+    else checkVerb(typed);
   });
 
   let tab = "today";

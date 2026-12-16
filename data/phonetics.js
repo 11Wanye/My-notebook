@@ -13,7 +13,8 @@
  *   tip        口型、舌位，给学生看的中文说明
  *   spellings  这个音常见的拼写
  *   contrast   可选。和另一个音对比，附最小对立体
- *   examples   3–4 个例词。朗读按钮读这些单词，不单独读音素
+ *   examples   3–4 个例词。例词旁的喇叭读单词。
+ *              音素本身的录音在 audio/ipa/。没有录音的音，点击后改播第一个例词。
  *
  * 追加例词：往 examples 里加 { word, ipa, spelling }。
  * NCE_MIN_PAIRS 是听音选词用的最小对立体，words 必须是两个英语单词。

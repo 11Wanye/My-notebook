@@ -52,7 +52,7 @@
           <div class="prompt-text" id="promptText"></div>
         </div>
         <div class="answer-row">
-          <input id="answerInput" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="在这里输入英文答案…">
+          <input id="answerInput" name="nce-quiz-answer" class="input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="在这里输入英文答案…">
           <button type="button" class="btn primary" id="submitBtn">提交</button>
         </div>
         <div class="keys-hint">按 Enter 提交 · 大小写和标点不影响判分</div>
@@ -92,7 +92,7 @@
           <button type="button" class="btn ghost small" id="nextWord">换一个词 ↻</button>
         </div>
         <div class="answer-row">
-          <input id="frameInput" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="打出完整问句…">
+          <input id="frameInput" name="nce-frame-answer" class="input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="打出完整问句…">
           <button type="button" class="btn primary" id="frameSubmit">检查</button>
         </div>
         <div class="feedback" id="frameFeedback" hidden>
@@ -184,7 +184,7 @@
           <div class="pic-side">
             <div class="pic-targets"><span class="muted small-txt">本幅练习：</span><span id="picTargets"></span></div>
             <div class="answer-row pic-answer">
-              <input id="picInput" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="用英语写一句话…">
+              <input id="picInput" name="nce-picture-answer" class="input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="用英语写一句话…">
               <button type="button" class="btn primary" id="picSubmit">检查</button>
             </div>
             <div class="keys-hint">也可以先大声说出来，再写下来</div>
@@ -275,7 +275,7 @@
             <div class="prompt-zh" id="verbZh"></div>
           </div>
           <div class="answer-row">
-            <input id="verbInput" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="在这里输入变形…">
+            <input id="verbInput" name="nce-verb-answer" class="input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="在这里输入变形…">
             <button type="button" class="btn primary" id="verbSubmit">检查</button>
           </div>
           <div class="keys-hint" id="verbHintLine">大小写不影响判分 · learnt 和 learned 都算对</div>
@@ -301,7 +301,7 @@
     <section class="panel" id="panel-phonetics">
       <div class="card">
         <h2>音标</h2>
-        <p class="muted">英式英语 48 个音（国内课堂常用的那一套）。点一个音标看口型和例词。喇叭读的是例词，不是单独的音素。</p>
+        <p class="muted">英式英语 48 个音（国内课堂常用的那一套）。点音标会播放这个音，并打开口型和例词。没有单独录音的标着「播放例词」。录音来自 Wikimedia Commons，<a href="audio/ipa/CREDITS.md">音频来源</a>。</p>
         <div id="ipaGroups"></div>
         <div id="ipaDetail"></div>
       </div>
@@ -341,6 +341,7 @@
 <script src="data/pictures.js"></script>
 <script src="data/verbs.js"></script>
 <script src="data/phonetics.js"></script>
+<script src="audio/ipa/manifest.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -514,7 +514,9 @@ body.wide .side{display:none}
 .ipa-tile.active small{opacity:.9}
 .ipa-detail{margin-top:16px;background:var(--teal-ll);border:1px solid #d8ece8;border-radius:16px;padding:16px 18px;font-family:"DejaVu Sans","Noto Sans","WenQuanYi Micro Hei","PingFang SC","Microsoft YaHei",sans-serif}
 .ipa-detail .frame-tip,.ipa-tip,.ipa-symbol{font-family:"DejaVu Sans","Noto Sans","WenQuanYi Micro Hei","PingFang SC","Microsoft YaHei",sans-serif}
+.ipa-head{display:flex;align-items:center;gap:12px}
 .ipa-symbol{font-size:40px;font-weight:800;color:var(--teal-d);font-family:"DejaVu Sans","Noto Sans",sans-serif}
+.ipa-tile small.ipa-fallback{font-size:10px;letter-spacing:0;opacity:.8}
 .ipa-tip{margin:8px 0;font-size:16px}
 .ipa-ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .ipa-ex .ex{display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:6px 10px;font-weight:700}
