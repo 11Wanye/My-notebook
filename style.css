@@ -455,7 +455,8 @@ body.wide .side{display:none}
 }
 @media (min-width:901px){
   #panel-picture .card{padding-top:14px;padding-bottom:12px}
-  #panel-picture > .card > p.muted{display:none}
+  #panel-picture > .card > p.muted:not(#picBankLine){display:none}
+  #picBankLine{display:block}
   #panel-picture .pic-layout{margin-top:8px}
 }
 #picSelf{flex-wrap:nowrap}

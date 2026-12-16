@@ -1297,13 +1297,160 @@ function renderPatterns() {
 let pi = 0;
 let picJudged = false;
 const picDone = new Set();
+let picSet = [];
+let picPos = 0;
+let picBatch = 0;
+const PIC_STATS = "nce1.picStats";
+const PIC_DAY = "nce1.picDay";
+
+function loadPicStats() {
+  const s = store.get(PIC_STATS, {});
+  return s && typeof s === "object" ? s : {};
+}
+function recordPic(p, ok) {
+  if (!p) return;
+  const stats = loadPicStats();
+  stats[p.img] = { seen: true, wrong: !ok, last: dateKey(0) };
+  store.set(PIC_STATS, stats);
+  renderPicBank();
+}
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function seededOrder(list, seed) {
+  const a = list.slice();
+  let s = seed >>> 0 || 1;
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    const tmp = a[i];
+    a[i] = a[j];
+    a[j] = tmp;
+  }
+  return a;
+}
+function picOrder() {
+  const stats = loadPicStats();
+  const unseen = [], wrong = [], done = [];
+  NCE_PICTURES.forEach((p, i) => {
+    const st = stats[p.img];
+    const row = { p, i };
+    if (!st || !st.seen) unseen.push(row);
+    else if (st.wrong) wrong.push(row);
+    else done.push(row);
+  });
+  const seed = hashStr(dateKey(0));
+  return seededOrder(unseen, seed).concat(seededOrder(wrong, seed + 1), seededOrder(done, seed + 2));
+}
+function takePics(skip) {
+  const fresh = picOrder().filter(x => !skip.has(x.p.img));
+  const pool = fresh.length ? fresh : seededOrder(picOrder(), hashStr(dateKey(0) + ":batch:" + picBatch));
+  return pool.slice(0, Math.min(5, pool.length)).map(x => x.i);
+}
+function savePicDay() {
+  const today = dateKey(0);
+  const prev = store.get(PIC_DAY, {});
+  const history = (prev && prev.date === today && Array.isArray(prev.history)) ? prev.history.slice() : [];
+  picSet.forEach(i => {
+    const img = NCE_PICTURES[i].img;
+    if (history.indexOf(img) < 0) history.push(img);
+  });
+  store.set(PIC_DAY, {
+    date: today,
+    batch: picBatch,
+    pos: picPos,
+    imgs: picSet.map(i => NCE_PICTURES[i].img),
+    history: history
+  });
+}
+function ensurePicSet() {
+  const today = dateKey(0);
+  const saved = store.get(PIC_DAY, null);
+  if (saved && saved.date === today && Array.isArray(saved.imgs) && saved.imgs.length) {
+    const idxs = saved.imgs.map(img => NCE_PICTURES.findIndex(p => p.img === img)).filter(i => i >= 0);
+    if (idxs.length) {
+      picSet = idxs;
+      picBatch = saved.batch || 0;
+      picPos = Math.min(saved.pos || 0, idxs.length - 1);
+      pi = picSet[picPos];
+      return;
+    }
+  }
+  picBatch = 0;
+  picPos = 0;
+  picSet = takePics(new Set());
+  pi = picSet[0] || 0;
+  savePicDay();
+}
+function morePics() {
+  const saved = store.get(PIC_DAY, {});
+  const history = new Set((saved.history || []).concat(picSet.map(i => NCE_PICTURES[i].img)));
+  picBatch += 1;
+  picPos = 0;
+  picSet = takePics(history);
+  pi = picSet[0] || 0;
+  savePicDay();
+  renderPic();
+}
+function renderPicBank() {
+  const el = $("#picBankLine");
+  if (!el) return;
+  const stats = loadPicStats();
+  let done = 0;
+  NCE_PICTURES.forEach(p => { if (stats[p.img] && stats[p.img].seen) done++; });
+  el.textContent = "图库 " + NCE_PICTURES.length + " 张 · 已练 " + done + " 张";
+}
+function picBadWords(p, raw, t) {
+  const bad = new Set();
+  const refs = new Set();
+  p.refs.forEach(r => norm(r).split(" ").forEach(w => { if (w) refs.add(w); }));
+  const student = norm(raw).split(" ").filter(Boolean);
+  student.forEach(w => { if (!refs.has(w)) bad.add(w); });
+  const pluralOf = { man: "men", woman: "women", child: "children", foot: "feet", tooth: "teeth", mouse: "mice", person: "people", knife: "knives" };
+  p.checks.forEach(c => {
+    if (!c.bad(t)) return;
+    if (/复数|-s/.test(c.label)) {
+      student.forEach(w => {
+        const plural = pluralOf[w] || w + "s";
+        if (refs.has(plural) || refs.has(w + "es")) bad.add(w);
+      });
+    }
+    /* 检查点要求 the + 名词时，标出 a/an，或标出前面没有 the 的那个名词。 */
+    const phrase = ((c.label || "") + " " + (c.tip || "")).toLowerCase();
+    const nouns = phrase.match(/\bthe ([a-z]+)\b/g) || [];
+    nouns.forEach(pair => {
+      const noun = pair.split(" ")[1];
+      student.forEach((w, i) => {
+        if (w !== noun) return;
+        const prev = student[i - 1];
+        if (prev === "a" || prev === "an") bad.add(prev);
+        else if (prev !== "the") bad.add(w);
+      });
+    });
+    if (/\bare\b/.test(phrase) && student.indexOf("is") >= 0 && student.indexOf("are") < 0) bad.add("is");
+    if (/\bis\b/.test(phrase) && !/\bare\b/.test(phrase) && student.indexOf("are") >= 0 && student.indexOf("is") < 0) bad.add("are");
+  });
+  return bad;
+}
 
 function renderPic() {
+  if (!picSet.length) ensurePicSet();
+  pi = picSet[picPos] || 0;
   const p = NCE_PICTURES[pi];
   const img = $("#picImg");
   img.src = p.img;
   img.alt = p.alt || "看图说话插图";
-  $("#picCount").textContent = "第 " + (pi + 1) + "/" + NCE_PICTURES.length + " 幅";
+  $("#picCount").textContent = "第 " + (picPos + 1) + "/" + picSet.length + " 张";
+  renderPicBank();
+  const last = picPos >= picSet.length - 1;
+  $("#picPrev").disabled = picPos === 0;
+  $("#picNext").hidden = last;
+  if ($("#picMore")) $("#picMore").hidden = !last;
   const t = $("#picTargets");
   t.textContent = "";
   p.targets.forEach(x => {
@@ -1337,14 +1484,7 @@ function checkPic() {
   lbl.textContent = "你写的：";
   const span = document.createElement("span");
   span.className = "yours-text";
-  const badWords = new Set();
-  if (!ok) p.checks.forEach(c => {
-    if (!c.bad(t)) return;
-    if (/is/.test(c.label) || /are/.test(c.label)) { badWords.add("is"); badWords.add("are"); }
-    if (/-s/.test(c.label)) ["book", "shirt", "boy", "cat"].forEach(w => badWords.add(w));
-    if (/the/.test(c.label)) ["table", "chair", "floor"].forEach(w => badWords.add(w));
-    if (/she|they/.test(c.label)) ["he", "she", "they", "his", "her"].forEach(w => badWords.add(w));
-  });
+  const badWords = ok ? new Set() : picBadWords(p, val, t);
   val.trim().split(/(\s+)/).forEach(tok => {
     const w = tok.toLowerCase().replace(/[^a-z']/g, "");
     if (w && badWords.has(w)) {
@@ -1385,6 +1525,7 @@ function checkPic() {
     self.hidden = true;
     if (!picDone.has(p.img)) { picDone.add(p.img); picJudged = true; bumpQuestion(true); }
     else picJudged = true;
+    recordPic(p, true);
   } else {
     self.hidden = false;
     if (!picDone.has(p.img)) {
@@ -1406,6 +1547,7 @@ function selfEval(good) {
   d.hidden = false;
   d.textContent = good ? "已记录：意思对。下次注意上面的检查点。" : "已记入错题本。对照参考答案再读两遍。";
   bumpQuestion(good);
+  recordPic(p, good);
   if (!good) {
     addWrong(qItem({
       id: "pic:" + p.img,
@@ -2012,8 +2154,19 @@ function init() {
   bindEnter($("#picInput"), () => checkPic());
   $("#selfYes").onclick = () => selfEval(true);
   $("#selfNo").onclick = () => selfEval(false);
-  $("#picPrev").onclick = () => { pi = (pi + NCE_PICTURES.length - 1) % NCE_PICTURES.length; renderPic(); };
-  $("#picNext").onclick = () => { pi = (pi + 1) % NCE_PICTURES.length; renderPic(); };
+  $("#picPrev").onclick = () => {
+    if (picPos <= 0) return;
+    picPos--;
+    savePicDay();
+    renderPic();
+  };
+  $("#picNext").onclick = () => {
+    if (picPos >= picSet.length - 1) return;
+    picPos++;
+    savePicDay();
+    renderPic();
+  };
+  $("#picMore").onclick = () => morePics();
 
   $$("#addTags .tag").forEach(b => b.onclick = () => {
     const t = b.dataset.tag;

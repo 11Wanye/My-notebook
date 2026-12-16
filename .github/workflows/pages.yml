@@ -15,10 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -28,6 +25,7 @@ jobs:
         uses: actions/configure-pages@v5
 
       # 发布仓库根目录。去掉 .git，避免把版本库打进网站。
+      # 上传和发布分成两个 job，避免刚传完就查不到 artifact。
       - name: Prepare site root
         run: |
           mkdir -p /tmp/site
@@ -38,6 +36,13 @@ jobs:
         with:
           path: /tmp/site
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
