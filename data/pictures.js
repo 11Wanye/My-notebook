@@ -20,7 +20,10 @@ window.NCE_PICTURES = [
     targets: ["单复数", "a / the", "There is"],
     refs: [
       "There is a cat on the chair.",
+      "There is one cat on the chair.",
       "The cat is on the chair.",
+      "The cat is sitting on the chair.",
+      "A cat is on the chair.",
       "A cat is sitting on the chair."
     ],
     checks: [
@@ -86,7 +89,8 @@ window.NCE_PICTURES = [
     refs: [
       "She is sweeping the floor.",
       "She's sweeping the floor.",
-      "The woman is sweeping the floor."
+      "The woman is sweeping the floor.",
+      "A woman is sweeping the floor."
     ],
     checks: [
       {
@@ -116,7 +120,9 @@ window.NCE_PICTURES = [
     refs: [
       "They are wearing red shirts.",
       "Their shirts are red.",
-      "Two boys are wearing red shirts."
+      "Two boys are wearing red shirts.",
+      "The boys are wearing red shirts.",
+      "The two boys are wearing red shirts."
     ],
     checks: [
       {

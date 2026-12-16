@@ -110,10 +110,18 @@ function norm(s) {
     [/\bdon't\b/g, "do not"], [/\bdont\b/g, "do not"],
     [/\bcan't\b/g, "cannot"], [/\bcant\b/g, "cannot"],
     [/\bwon't\b/g, "will not"], [/\bwont\b/g, "will not"],
+    [/\bwhat're\b/g, "what are"], [/\bwhatre\b/g, "what are"],
+    [/\bwho're\b/g, "who are"],
+    [/\bwhere're\b/g, "where are"],
     [/\bcolor's\b/g, "color is"]
   ];
   rules.forEach(([re, rep]) => { t = t.replace(re, rep); });
-  return t.replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+  /* Sally's sitting、Tim's shirt's white：'s 后面是 -ing 或颜色时是 is，不是所有格。 */
+  t = t.replace(/\b([a-z]+)'s ([a-z]+ing)\b/g, "$1 is $2");
+  t = t.replace(/'s(?=\s+(?:white|blue|green|red|black|brown|grey|gray|yellow|orange|clean|dirty|empty|full|new|old|nice)\b)/g, " is");
+  t = t.replace(/[^a-z0-9' ]+/g, " ");
+  t = t.replace(/\bplease\b/g, " ");
+  return t.replace(/\s+/g, " ").trim();
 }
 function itemMatches(input, item) {
   const raw = String(input || "");
@@ -128,8 +136,9 @@ function itemMatches(input, item) {
 }
 function displayAnswer(item) {
   if (item.slots && item.slots.length) return item.slots.map(opts => formsOf(opts).join(" / ")).join(" · ");
-  if (item.a && item.a.length > 1) return item.a.join(" / ");
-  return (item.a && item.a[0]) || "";
+  const list = item.a || [];
+  if (list.length <= 1) return list[0] || "";
+  return list[0] + "　也可以：" + list.slice(1, 3).join(" / ");
 }
 function speakText(item) {
   if (item.speak) return item.speak;
@@ -153,6 +162,7 @@ function qItem(f) {
     a: f.a || [],
     slots: f.slots || null,
     hint: f.hint || "",
+    topic: f.topic || "",
     kicker: f.kicker || KICK[f.kind] || "写出英语：",
     speak: f.speak || "",
     starEn: f.starEn || "",
@@ -173,7 +183,51 @@ function agreementHint(input, answers) {
   if ((has(b, "is") && has(a, "are")) || (has(b, "are") && has(a, "is"))) notes.push("注意 <b>is / are</b>：单数用 is，复数用 are。");
   if ((has(b, "this") && has(a, "these")) || (has(b, "these") && has(a, "this"))) notes.push("注意 <b>this / these</b>：this 接单数，these 接复数。");
   if ((has(b, "that") && has(a, "those")) || (has(b, "those") && has(a, "that"))) notes.push("注意 <b>that / those</b>：that 接单数，those 接复数。");
+  if ((has(b, "this") && has(a, "that")) || (has(b, "that") && has(a, "this"))) notes.push("注意 <b>this / that</b>：这是 this，那是 that。");
   return notes.join(" ");
+}
+function closestAnswer(input, answers) {
+  const user = norm(input).split(" ").filter(Boolean);
+  let best = answers && answers[0] ? answers[0] : "";
+  let bestScore = -1;
+  (answers || []).forEach(ans => {
+    const toks = norm(ans).split(" ").filter(Boolean);
+    const score = toks.filter(t => user.includes(t)).length - Math.abs(toks.length - user.length) * 0.01;
+    if (score > bestScore) { bestScore = score; best = ans; }
+  });
+  return best;
+}
+function diffHint(input, answers) {
+  const target = closestAnswer(input, answers);
+  const user = norm(input).split(" ").filter(Boolean);
+  const ans = norm(target).split(" ").filter(Boolean);
+  if (!user.length || !ans.length) return "";
+  if (user.join(" ") === ans.join(" ")) return "";
+  const diffs = [];
+  let i = 0, j = 0;
+  while (i < user.length || j < ans.length) {
+    if (i < user.length && j < ans.length && user[i] === ans[j]) { i++; j++; continue; }
+    if (i < user.length && j < ans.length && user.slice(i + 1, i + 4).includes(ans[j])) {
+      diffs.push({ you: user[i] }); i++; continue;
+    }
+    if (i < user.length && j < ans.length && ans.slice(j + 1, j + 4).includes(user[i])) {
+      diffs.push({ key: ans[j] }); j++; continue;
+    }
+    if (i < user.length && j < ans.length) {
+      diffs.push({ you: user[i], key: ans[j] });
+      i++; j++; continue;
+    }
+    if (i < user.length) diffs.push({ you: user[i++] });
+    else diffs.push({ key: ans[j++] });
+  }
+  const sameBag = !user.some(w => !ans.includes(w)) && !ans.some(w => !user.includes(w));
+  if (sameBag) return "词都有了，但顺序不一样。";
+  const bits = diffs.filter(d => d.you || d.key).slice(0, 6).map(d => {
+    if (d.you && d.key) return "<mark>" + esc(d.you) + "</mark> → <b>" + esc(d.key) + "</b>";
+    if (d.you) return "多了 <mark>" + esc(d.you) + "</mark>";
+    return "还缺 <b>" + esc(d.key) + "</b>";
+  });
+  return bits.join("，");
 }
 function speakableFromLine(line) {
   const parts = String(line).split(" — ").map(s => s.replace(/…/g, "").trim()).filter(s => /[A-Za-z]/.test(s));
@@ -577,30 +631,115 @@ function showTab(name) {
 
 /* ---------- 今日练习 ---------- */
 let quiz = null;
+let quizTopic = "全部";
+const QUIZ_TOPICS = ["全部", "a·an", "-ing", "单复数", "问句", "其他"];
+const QUIZ_SRS_KEY = "nce1.quizSrs";
 
+function loadQuizSrs() {
+  const s = store.get(QUIZ_SRS_KEY, {});
+  return s && typeof s === "object" ? s : {};
+}
+function saveQuizSrs(s) { store.set(QUIZ_SRS_KEY, s); }
+function recordQuizItem(item, ok) {
+  if (!item || !item.id) return;
+  const srs = loadQuizSrs();
+  const st = srs[item.id] || { level: -1, due: null, last: "", lastResult: "" };
+  const today = dateKey(0);
+  if (!ok) {
+    st.level = 0;
+    st.due = addDays(today, SRS_STEPS[0]);
+    st.last = today;
+    st.lastResult = "no";
+  } else if (st.last === today && st.lastResult === "no") {
+    /* 今天已经错过，仍按明天复习。 */
+  } else if (st.level < 0 || st.level >= 4) {
+    st.level = 4;
+    st.due = null;
+    st.last = today;
+    st.lastResult = "yes";
+  } else {
+    st.level += 1;
+    if (st.level >= 4) { st.level = 4; st.due = null; }
+    else st.due = addDays(today, SRS_STEPS[st.level]);
+    st.last = today;
+    st.lastResult = "yes";
+  }
+  srs[item.id] = st;
+  saveQuizSrs(srs);
+  renderBankLine();
+}
+function bankItems() {
+  const all = window.NCE_QUIZ || [];
+  if (!quizTopic || quizTopic === "全部") return all.slice();
+  return all.filter(it => it.topic === quizTopic);
+}
+function toQuizItem(it) {
+  const answers = Array.isArray(it.a) ? it.a.slice() : [it.a];
+  return qItem({
+    id: it.id,
+    kind: it.kind,
+    topic: it.topic,
+    q: it.q,
+    a: answers,
+    hint: it.hint || "",
+    starEn: answers[0],
+    starZh: it.kind === "中译英" || it.kind === "问句" ? it.q : "",
+    starType: it.kind === "填空" ? guessType(answers[0]) : "sentence",
+    src: "今日练习"
+  });
+}
+function pickRound() {
+  const items = bankItems();
+  const srs = loadQuizSrs();
+  const today = dateKey(0);
+  const unseen = [], due = [], later = [], doneToday = [];
+  items.forEach(it => {
+    const st = srs[it.id];
+    if (!st) unseen.push(it);
+    else if (st.last === today) doneToday.push(it);
+    else if (st.due && st.due <= today) due.push(it);
+    else later.push(it);
+  });
+  let pool = shuffle(unseen).concat(shuffle(due));
+  if (pool.length < QUIZ_SIZE) pool = pool.concat(shuffle(later));
+  if (pool.length < QUIZ_SIZE) pool = pool.concat(shuffle(doneToday));
+  const seen = new Set();
+  const out = [];
+  pool.forEach(it => {
+    if (seen.has(it.id) || out.length >= QUIZ_SIZE) return;
+    seen.add(it.id);
+    out.push(toQuizItem(it));
+  });
+  return out;
+}
+function renderBankLine() {
+  const el = $("#quizBankLine");
+  if (!el || !window.NCE_QUIZ) return;
+  const srs = loadQuizSrs();
+  const done = NCE_QUIZ.filter(it => srs[it.id]).length;
+  el.textContent = "题库 " + NCE_QUIZ.length + " 题 · 已做 " + done + " 题";
+}
+function renderQuizTopics() {
+  const box = $("#quizTopics");
+  if (!box) return;
+  box.textContent = "";
+  QUIZ_TOPICS.forEach(name => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (name === quizTopic ? " active" : "");
+    b.textContent = name;
+    b.onclick = () => {
+      if (quizTopic === name) return;
+      quizTopic = name;
+      try { localStorage.setItem("nce1.quizTopic", name); } catch (e) {}
+      newMixedQuiz();
+    };
+    box.append(b);
+  });
+}
 function buildPool() {
-  const pool = [];
-  (window.NCE_GROUPS || []).forEach(g => {
-    const kind = g.title.startsWith("A") ? "中译英" : g.title.startsWith("B") ? "填空" : "改写";
-    g.items.forEach(it => {
-      pool.push(qItem({
-        id: "q:" + kind + ":" + it.q,
-        kind, q: it.q, a: [it.a],
-        starEn: it.a, starZh: it.q,
-        starType: kind === "填空" ? guessType(it.a) : "sentence",
-        src: "今日练习"
-      }));
-    });
-  });
-  (window.NCE_FRAME_PROMPTS || []).forEach(it => {
-    pool.push(qItem({
-      id: "q:问句:" + it.q,
-      kind: "问句", q: it.q, a: it.a.slice(),
-      starEn: it.a[0], starZh: it.q, starType: "sentence",
-      src: "今日练习"
-    }));
-  });
-  return pool;
+  if (window.NCE_QUIZ && NCE_QUIZ.length) return pickRound();
+  return [];
 }
 function saveQuiz() {
   if (!quiz) return;
@@ -694,23 +833,28 @@ function showFeedback(box, head, ans, hintEl, input, item, val) {
     if (item.hint) bits.push(esc(item.hint));
     const extra = agreementHint(val, item.a);
     if (extra) bits.push(extra);
+    const diff = diffHint(val, item.a);
+    if (diff) bits.push(diff);
     if (!bits.length) bits.push("对照正确答案，看看是哪个词不一样。");
-    hint = bits.join(" ");
+    hint = bits.join("<br>");
   } else if (item.hint) hint = esc(item.hint);
   hintEl.innerHTML = hint ? "💡 " + hint : "";
   hintEl.hidden = !hint;
 }
 function renderQuiz(focus) {
+  renderQuizTopics();
+  renderBankLine();
   const card = $("#quizCard");
   const sum = $("#roundSummary");
   if (!quiz || !quiz.items.length) {
     card.hidden = false;
     sum.hidden = true;
-    $("#progLabel").textContent = "错题本";
+    const wrongMode = quiz && quiz.mode === "wrong";
+    $("#progLabel").textContent = wrongMode ? "错题本" : "今日练习";
     $("#progType").textContent = "空的";
     $("#progBar").style.width = "0%";
-    $("#promptKicker").textContent = "错题本";
-    $("#promptText").textContent = "还没有错题。先去做一组练习吧。";
+    $("#promptKicker").textContent = wrongMode ? "错题本" : "今日练习";
+    $("#promptText").textContent = wrongMode ? "还没有错题。先去做一组练习吧。" : "这个分类里暂时没有题。";
     $("#answerInput").value = "";
     $("#answerInput").disabled = true;
     $("#submitBtn").disabled = true;
@@ -732,7 +876,7 @@ function renderQuiz(focus) {
   const item = quiz.items[quiz.index];
   const n = quiz.items.length;
   $("#progLabel").textContent = "第 " + (quiz.index + 1) + "/" + n + " 题";
-  $("#progType").textContent = (quiz.mode === "wrong" ? "错题 · " : "") + (item.kind || "练习");
+  $("#progType").textContent = (quiz.mode === "wrong" ? "错题 · " : "") + (item.topic ? item.topic + " · " : "") + (item.kind || "练习");
   $("#progBar").style.width = ((quiz.index + 1) / n * 100) + "%";
   $("#promptKicker").textContent = item.kicker || KICK[item.kind] || "写出英语：";
   $("#promptText").textContent = item.q;
@@ -777,6 +921,7 @@ function checkQuiz(typed) {
       if (ok) markWrongCorrect(item.id); else addWrong(item);
     } else if (!ok) addWrong(item);
     bumpQuestion(ok);
+    if (quiz.mode !== "wrong") recordQuizItem(item, ok);
   } else if (ok && quiz.mode !== "wrong") dropFreshWrong(item.id);
   quiz.phase = "feedback";
   input.value = val;
@@ -1810,6 +1955,8 @@ function init() {
   renderIpa();
   renderEar(false);
 
+  try { quizTopic = localStorage.getItem("nce1.quizTopic") || "全部"; } catch (e) {}
+  if (QUIZ_TOPICS.indexOf(quizTopic) < 0) quizTopic = "全部";
   const saved = store.get(KEY.quiz, null);
   if (saved && Array.isArray(saved.items)) {
     quiz = saved;

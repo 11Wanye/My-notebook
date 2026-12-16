@@ -45,7 +45,7 @@ await send("Runtime.enable");
 await sleep(400);
 const result = await ev(`(() => {
   const input = document.getElementById("answerInput");
-  const these = buildPool().find(it => it.q === "这些是什么？");
+  const these = toQuizItem(NCE_QUIZ.find(it => it.q === "这些是什么？"));
   const fails = [];
   const check = (name, cond) => { if (!cond) fails.push(name); };
   check("accept What are these?", itemMatches("What are these?", these));

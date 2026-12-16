@@ -6,7 +6,7 @@
 
 ## 页面
 
-- **今日练习**：从中译英、填空、改写、问句里随机抽 10 题。大小写、标点、What's / What is、It's / It is、colour / color 都算对。
+- **今日练习**：题库在 `data/quiz.js`，每次 10 题。先出没做过的，再出到了复习日的错题（1、2、4、7 天）。可以按 a·an、-ing、单复数、问句筛选。大小写、标点、What's / What is、colour / color、句尾 please 都算对。
 - **错题本**：做错的题自动进来。点「只练错题」，连续做对 3 次就移出。
 - **问句框架**：7 个框架，随机换词，自己打出整句。答错时会提示 is / are、this / these。
 - **单词卡**：178 个词，可按主题筛选、打乱、翻面。点「不认识」后，按 1 天、2 天、4 天、7 天再出现；走完记为「认识」。同一轮里不认识的词会再排到后面出现一次。
@@ -37,7 +37,8 @@
 | --- | --- |
 | `data/lessons.js` | `NCE_PAIRS` 加一组，例如 37–38。新的语法点加到 `NCE_GRAMMAR` |
 | `data/vocab.js` | `NCE_CARDS` 加单词。新主题要先写进 `NCE_THEMES` |
-| `data/exercises.js` | `NCE_GROUPS` 加练习题；`NCE_FRAME_PROMPTS` 加中译英问句；某个框架的 `drills` 加替换词 |
+| `data/quiz.js` | `NCE_QUIZ` 加今日练习。每题要有新的 `id`、`topic`（a·an / -ing / 单复数 / 问句 / 其他）、`a` 答案数组和 `hint`。`a` 的第一句是页面上显示的标准答案，后面的也算对。只写第 1–35 课里出现过的词和语法，先看 `data/lessons.js` |
+| `data/exercises.js` | 问句框架 `NCE_FRAMES` 的 `drills`；`NCE_GROUPS` 是早期题，每日练习以 `data/quiz.js` 为准 |
 | `data/pictures.js` | `NCE_PICTURES` 加一幅，图片放到 `img/`，路径写 `img/文件名.jpg` |
 | `data/verbs.js` | `NCE_VERBS` 加动词。有两种拼写时写成数组，例如 `past: ["learnt", "learned"]` |
 | `data/phonetics.js` | 一般不用改。要加例词，写进对应音标的 `examples` |

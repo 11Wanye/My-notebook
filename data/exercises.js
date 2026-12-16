@@ -3,7 +3,7 @@
  * 
  * NCE_GROUPS：今日练习的题库，分三组。
  *   A. 中译英   B. 填空   C. 改写
- *   每题 { q: 题干, a: 标准答案 }
+ *   每题 { q: 题干, a: 可接受答案数组，第一句是显示出来的主答案 }
  *   填空题的多个空用 " / " 写在同一个答案里，例如 "is / are"。
  *   学生输入时大小写、标点、What's/What is、colour/color 都算对。
  * 
@@ -24,43 +24,75 @@ window.NCE_GROUPS = [
     "items": [
       {
         "q": "厨房里有一个白色的冰箱。",
-        "a": "There is a white refrigerator in the kitchen."
+        "a": [
+          "There is a white refrigerator in the kitchen.",
+          "There is one white refrigerator in the kitchen.",
+          "There is a white fridge in the kitchen."
+        ]
       },
       {
         "q": "桌子上有一些报纸。",
-        "a": "There are some newspapers on the table."
+        "a": [
+          "There are some newspapers on the table.",
+          "There are newspapers on the table.",
+          "Some newspapers are on the table."
+        ]
       },
       {
         "q": "电视旁边有几把扶手椅。",
-        "a": "There are some armchairs near the television."
+        "a": [
+          "There are some armchairs near the television.",
+          "There are a few armchairs near the television.",
+          "There are some armchairs beside the television.",
+          "There are some armchairs next to the television."
+        ]
       },
       {
         "q": "请把这些衣服放进衣柜。",
-        "a": "Put these clothes in the wardrobe, please."
+        "a": [
+          "Put these clothes in the wardrobe, please.",
+          "Put these clothes into the wardrobe."
+        ]
       },
       {
         "q": "打开窗户，给房间通通风。",
-        "a": "Open the window and air the room."
+        "a": [
+          "Open the window and air the room.",
+          "Open the window to air the room."
+        ]
       },
       {
         "q": "请给我那些红色的书。",
-        "a": "Give me those red books, please."
+        "a": [
+          "Give me those red books, please."
+        ]
       },
       {
         "q": "萨莉正在花园里的树下坐着。",
-        "a": "Sally is sitting under the tree in the garden."
+        "a": [
+          "Sally is sitting under the tree in the garden.",
+          "Sally is sitting in the garden under the tree."
+        ]
       },
       {
         "q": "琼斯先生和他的家人正在过桥。",
-        "a": "Mr. Jones and his family are walking over the bridge."
+        "a": [
+          "Mr. Jones and his family are walking over the bridge.",
+          "Mr. Jones and his family are walking across the bridge.",
+          "Mr. Jones is walking over the bridge with his family."
+        ]
       },
       {
         "q": "孩子们正从教学楼里出来。",
-        "a": "The children are coming out of the school building."
+        "a": [
+          "The children are coming out of the school building."
+        ]
       },
       {
         "q": "蒂姆的衬衫是白色的。",
-        "a": "Tim's shirt is white."
+        "a": [
+          "Tim's shirt is white."
+        ]
       }
     ]
   },
@@ -69,35 +101,35 @@ window.NCE_GROUPS = [
     "items": [
       {
         "q": "There ___ some clouds in the sky.",
-        "a": "are"
+        "a": ["are"]
       },
       {
         "q": "There ___ a bottle on the table. The bottle is empty.",
-        "a": "is"
+        "a": ["is"]
       },
       {
         "q": "___ these your passports? — Yes, they are.",
-        "a": "Are"
+        "a": ["Are"]
       },
       {
         "q": "This dress ___ green, and these dresses ___ blue.",
-        "a": "is / are"
+        "a": ["is / are"]
       },
       {
         "q": "There is ___ electric cooker in the kitchen.",
-        "a": "an"
+        "a": ["an"]
       },
       {
         "q": "Look! There is ___ ice cream man.",
-        "a": "an"
+        "a": ["an"]
       },
       {
         "q": "What ___ the children doing? — They ___ swimming across the river.",
-        "a": "are / are"
+        "a": ["are / are"]
       },
       {
         "q": "Whose is this tie? — It is ___. (Tim 的)",
-        "a": "Tim's"
+        "a": ["Tim's"]
       }
     ]
   },
@@ -106,23 +138,29 @@ window.NCE_GROUPS = [
     "items": [
       {
         "q": "The magazines are on the television. → 用 There are 改写",
-        "a": "There are some magazines on the television."
+        "a": [
+          "There are some magazines on the television.",
+          "There are magazines on the television."
+        ]
       },
       {
         "q": "Tim is climbing the tree. → 提问（他在做什么？）",
-        "a": "What is Tim doing?"
+        "a": ["What is Tim doing?"]
       },
       {
         "q": "Sally is in the garden. → 提问（她在哪里？）",
-        "a": "Where is Sally?"
+        "a": ["Where is Sally?"]
       },
       {
         "q": "Shut the door. + Open the window. → 用 and 连成一句",
-        "a": "Shut the door and open the window."
+        "a": [
+          "Shut the door and open the window.",
+          "Open the window and shut the door."
+        ]
       },
       {
         "q": "The glasses are on the shelf. → 回答 Which glasses?（用 ones）",
-        "a": "The ones on the shelf."
+        "a": ["The ones on the shelf."]
       }
     ]
   }
@@ -132,13 +170,15 @@ window.NCE_FRAME_PROMPTS = [
   {
     "q": "这是你的手提包吗？",
     "a": [
-      "Is this your handbag?"
+      "Is this your handbag?",
+      "Is this handbag yours?"
     ]
   },
   {
     "q": "这些是你们的箱子吗？",
     "a": [
-      "Are these your cases?"
+      "Are these your cases?",
+      "Are these cases yours?"
     ]
   },
   {
@@ -168,25 +208,29 @@ window.NCE_FRAME_PROMPTS = [
   {
     "q": "这把伞是谁的？",
     "a": [
+      "Whose umbrella is this?",
       "Whose is this umbrella?"
     ]
   },
   {
     "q": "这些书是谁的？",
     "a": [
+      "Whose books are these?",
       "Whose are these books?"
     ]
   },
   {
     "q": "冰箱在哪里？",
     "a": [
-      "Where is the refrigerator?"
+      "Where is the refrigerator?",
+      "Where is the fridge?"
     ]
   },
   {
     "q": "那些报纸在哪里？",
     "a": [
-      "Where are the newspapers?"
+      "Where are the newspapers?",
+      "Where are those newspapers?"
     ]
   },
   {
@@ -198,7 +242,8 @@ window.NCE_FRAME_PROMPTS = [
   {
     "q": "桌子上有报纸吗？",
     "a": [
-      "Are there any newspapers on the table?"
+      "Are there any newspapers on the table?",
+      "Are there newspapers on the table?"
     ]
   },
   {
@@ -463,42 +508,48 @@ window.NCE_FRAMES = [
         "cue": "shirt",
         "zh": "衬衫",
         "a": [
-          "Whose is this shirt?"
+          "Whose is this shirt?",
+          "Whose shirt is this?"
         ]
       },
       {
         "cue": "books",
         "zh": "书",
         "a": [
-          "Whose are these books?"
+          "Whose are these books?",
+          "Whose books are these?"
         ]
       },
       {
         "cue": "umbrella",
         "zh": "伞",
         "a": [
-          "Whose is this umbrella?"
+          "Whose is this umbrella?",
+          "Whose umbrella is this?"
         ]
       },
       {
         "cue": "passports",
         "zh": "护照",
         "a": [
-          "Whose are these passports?"
+          "Whose are these passports?",
+          "Whose passports are these?"
         ]
       },
       {
         "cue": "tie",
         "zh": "领带",
         "a": [
-          "Whose is this tie?"
+          "Whose is this tie?",
+          "Whose tie is this?"
         ]
       },
       {
         "cue": "clothes",
         "zh": "衣服（复数）",
         "a": [
-          "Whose are these clothes?"
+          "Whose are these clothes?",
+          "Whose clothes are these?"
         ]
       }
     ],
