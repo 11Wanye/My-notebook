@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新概念英语第一册 · 复习练习</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="logo">NCE<br>1</div>
+      <div>
+        <h1>新概念英语第一册 · 复习练习</h1>
+        <p class="sub">第 1–35 课 · 句型 · 单词 · 问句</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge streak">🔥 已连续 <b id="streakNum">0</b> 天</span>
+      <span class="badge today">今日已做 <b id="todayCount">0</b> 题</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="板块">
+  <button type="button" class="tab active" data-tab="today"><span class="ic">✎</span><span>今日练习</span></button>
+  <button type="button" class="tab" data-tab="wrong"><span class="ic">✕</span><span>错题本</span><span class="dot" id="wrongDot" hidden>0</span></button>
+  <button type="button" class="tab" data-tab="frames"><span class="ic">？</span><span>问句框架</span></button>
+  <button type="button" class="tab" data-tab="cards"><span class="ic">▤</span><span>单词卡</span></button>
+  <button type="button" class="tab" data-tab="grammar"><span class="ic">Aa</span><span>语法</span></button>
+  <button type="button" class="tab" data-tab="patterns"><span class="ic">❝</span><span>句型表</span></button>
+  <button type="button" class="tab" data-tab="picture"><span class="ic">▣</span><span>看图说话</span></button>
+  <button type="button" class="tab" data-tab="notebook"><span class="ic">☆</span><span>生词本</span><span class="dot nb" id="nbDot" hidden>0</span></button>
+  <button type="button" class="tab" data-tab="verbs"><span class="ic">ed</span><span>动词变形</span></button>
+  <button type="button" class="tab" data-tab="phonetics"><span class="ic">ə</span><span>音标</span></button>
+</nav>
+
+<main class="layout">
+  <div class="main-col">
+
+    <section class="panel active" id="panel-today">
+      <div class="card practice" id="quizCard">
+        <div class="prog-row">
+          <span class="prog-label" id="progLabel">第 1/10 题</span>
+          <span class="prog-type" id="progType">中译英</span>
+        </div>
+        <div class="prog-track"><div class="prog-bar" id="progBar"></div></div>
+        <div class="prompt">
+          <div class="prompt-kicker" id="promptKicker">把这句翻译成英语：</div>
+          <div class="prompt-text" id="promptText"></div>
+        </div>
+        <div class="answer-row">
+          <input id="answerInput" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="在这里输入英文答案…">
+          <button type="button" class="btn primary" id="submitBtn">提交</button>
+        </div>
+        <div class="keys-hint">按 Enter 提交 · 大小写和标点不影响判分</div>
+        <div class="feedback" id="feedback" hidden>
+          <div class="fb-head" id="fbHead"></div>
+          <div class="fb-answer" id="fbAnswer"></div>
+          <div class="fb-hint" id="fbHint"></div>
+          <div class="fb-actions">
+            <button type="button" class="btn ghost" id="retryBtn">再试一次</button>
+            <button type="button" class="btn primary" id="nextBtn">下一题 →</button>
+          </div>
+        </div>
+      </div>
+      <div class="card round-summary" id="roundSummary" hidden></div>
+    </section>
+
+    <section class="panel" id="panel-wrong">
+      <div class="card">
+        <div class="sec-head">
+          <div><h2>错题本</h2><p class="muted">做错的题会自动收进来。只练错题时，连续做对 3 次就移出。</p></div>
+          <button type="button" class="btn primary" id="practiceWrong">只练错题</button>
+        </div>
+        <ul class="wrong-list" id="wrongList"></ul>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-frames">
+      <div class="card">
+        <h2>问句框架</h2>
+        <p class="muted">选一个框架，把替换词套进去，打出完整的问句。先想清楚：单数用 is，复数用 are。</p>
+        <div class="chips" id="frameChips"></div>
+        <div class="frame-forms" id="frameForms"></div>
+        <div class="frame-examples" id="frameExamples"></div>
+        <div class="sub-word-box">
+          <span class="muted">替换词</span>
+          <div class="sub-word" id="subWord"></div>
+          <button type="button" class="btn ghost small" id="nextWord">换一个词 ↻</button>
+        </div>
+        <div class="answer-row">
+          <input id="frameInput" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="打出完整问句…">
+          <button type="button" class="btn primary" id="frameSubmit">检查</button>
+        </div>
+        <div class="feedback" id="frameFeedback" hidden>
+          <div class="fb-head" id="frFbHead"></div>
+          <div class="fb-answer" id="frFbAnswer"></div>
+          <div class="fb-hint" id="frFbHint"></div>
+        </div>
+        <div class="frame-tip" id="frameTip"></div>
+        <div class="word-chips" id="wordChips"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-cards">
+      <div class="card">
+        <div class="sec-head">
+          <div><h2>单词卡</h2><p class="muted">点卡片翻面，再选“认识”或“不认识”。不认识的会按 1、2、4、7 天再出现。</p></div>
+          <button type="button" class="btn ghost small" id="shuffleBtn">打乱 ⇄</button>
+        </div>
+        <div class="chips" id="themeChips"></div>
+        <p class="muted" id="cardNote" hidden></p>
+        <div class="flash-wrap">
+          <div class="flash" id="flash" tabindex="0" role="button" aria-label="点击翻面">
+            <div class="flash-inner">
+              <div class="face front">
+                <span class="face-theme" id="cardTheme"></span>
+                <div class="face-en" id="cardEn"></div>
+                <div class="face-tip">点击翻面看意思</div>
+              </div>
+              <div class="face back">
+                <span class="face-theme" id="cardTheme2"></span>
+                <div class="back-en"><span id="cardEn2"></span></div>
+                <div class="back-zh" id="cardZh"></div>
+                <div class="back-ex" id="cardEx"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card-done" id="cardDone" hidden>
+            <div class="done-title">这一轮完成了</div>
+            <p class="muted">不认识的词按 1、2、4、7 天再出现。认识的先放到一边。</p>
+            <button type="button" class="btn primary" id="cardAgain">再看一组</button>
+          </div>
+          <div class="flash-count" id="flashCount"></div>
+        </div>
+        <div class="know-row" id="knowRow">
+          <button type="button" class="btn know-no" id="noBtn">✗ 不认识</button>
+          <button type="button" class="btn ghost" id="flipBtn">翻面</button>
+          <button type="button" class="btn know-yes" id="yesBtn">✓ 认识</button>
+        </div>
+        <div class="counts">
+          <div class="count"><b id="cKnown">0</b><span>认识</span></div>
+          <div class="count"><b id="cUnknown">0</b><span>不认识</span></div>
+          <div class="count"><b id="cLeft">0</b><span>待复习</span></div>
+          <div class="count"><b id="cTotal">0</b><span>总词数</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-grammar">
+      <div class="card">
+        <h2>语法</h2>
+        <p class="muted">按主题整理第 1–35 课的语法，点开看要点和常见错误。</p>
+        <div id="grammarList" class="accordion"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-patterns">
+      <div class="card">
+        <h2>课文句型表</h2>
+        <p class="muted">每两课一组。单数课是课文，双数课是配套练习。点开看句型和例句。</p>
+        <div id="patternList" class="accordion"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-picture">
+      <div class="card">
+        <div class="prog-row">
+          <h2>看图说话</h2>
+          <div class="pic-head-right">
+            <span class="prog-type" id="picCount">第 1/4 幅</span>
+            <div class="pic-nav">
+              <button type="button" class="btn ghost small" id="picPrev">← 上一幅</button>
+              <button type="button" class="btn ghost small" id="picNext">下一幅 →</button>
+            </div>
+          </div>
+        </div>
+        <p class="muted">看图，直接用英语写一句话描述你看到的画面，不用先翻译中文。</p>
+        <div class="pic-layout">
+          <div class="pic-frame"><img id="picImg" src="img/cat-chair.jpg" alt="看图说话插图"></div>
+          <div class="pic-side">
+            <div class="pic-targets"><span class="muted small-txt">本幅练习：</span><span id="picTargets"></span></div>
+            <div class="answer-row pic-answer">
+              <input id="picInput" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="用英语写一句话…">
+              <button type="button" class="btn primary" id="picSubmit">检查</button>
+            </div>
+            <div class="keys-hint">也可以先大声说出来，再写下来</div>
+            <div class="feedback" id="picFeedback" hidden>
+              <div class="fb-head" id="picFbHead"></div>
+              <div class="pic-yours" id="picYours"></div>
+              <div class="cp-list" id="picChecks"></div>
+              <div class="ref-title">参考答案</div>
+              <ul class="ref-list" id="picRefs"></ul>
+              <div class="self-eval" id="picSelf">
+                <span>我的句子意思对吗？</span>
+                <button type="button" class="btn know-yes small" id="selfYes">✓ 对</button>
+                <button type="button" class="btn know-no small" id="selfNo">✗ 不对</button>
+                <span class="self-done" id="selfDone" hidden></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-notebook">
+      <div class="card">
+        <div class="sec-head">
+          <div><h2>我的生词本</h2><p class="muted">收藏的单词、句子和自己添加的内容都在这里。点 ☆ 收藏，随时回来听一听。</p></div>
+          <span class="nb-total">共 <b id="nbTotal">0</b> 条</span>
+        </div>
+        <div class="add-box">
+          <div class="add-title">＋ 添加</div>
+          <div class="add-grid">
+            <input id="addWord" class="input" type="text" autocomplete="off" placeholder="单词或短语">
+            <input id="addZh" class="input" type="text" autocomplete="off" placeholder="中文意思（可不填）">
+            <input id="addNote" class="input" type="text" autocomplete="off" placeholder="备注（可不填），例如：发音不准、老忘记">
+          </div>
+          <div class="add-foot">
+            <div class="tag-pick" id="addTags">
+              <span class="muted small-txt">标签：</span>
+              <button type="button" class="chip tag" data-tag="发音难">发音难</button>
+              <button type="button" class="chip tag" data-tag="老忘记">老忘记</button>
+              <button type="button" class="chip tag" data-tag="好用句子">好用句子</button>
+            </div>
+            <button type="button" class="btn primary" id="addBtn">添加到生词本</button>
+          </div>
+        </div>
+        <div class="play-box">
+          <div class="play-left">
+            <button type="button" class="btn primary play-btn" id="playAllBtn">▶ 连续播放</button>
+            <span class="play-status" id="playStatus">按顺序朗读下面的 <b id="playCount">0</b> 条</span>
+          </div>
+          <div class="play-opts">
+            <div class="opt"><span class="muted small-txt">语速</span>
+              <div class="seg" id="speedSeg"><button type="button" data-speed="0.8">0.8x</button><button type="button" class="on" data-speed="1">1x</button></div>
+            </div>
+            <div class="opt"><span class="muted small-txt">每条读</span>
+              <div class="seg" id="repeatSeg"><button type="button" data-rep="1">1 遍</button><button type="button" class="on" data-rep="2">2 遍</button><button type="button" data-rep="3">3 遍</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="chips nb-filter" id="nbFilter"></div>
+        <ul class="nb-list" id="nbList"></ul>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-verbs">
+      <div class="card">
+        <div class="sec-head">
+          <div><h2>动词变形</h2><p class="muted">过去式、过去分词、现在分词。不规则的整块记，规则的看下面的拼写说明。</p></div>
+        </div>
+        <div class="chips" id="verbMode">
+          <button type="button" class="chip active" data-mode="table">参考表</button>
+          <button type="button" class="chip" data-mode="quiz">变形测验</button>
+        </div>
+        <div class="chips" id="verbFormChips" hidden></div>
+        <div id="verbTableView">
+          <div class="chips" id="verbFilter"></div>
+          <input id="verbSearch" class="input" type="text" autocomplete="off" placeholder="搜索动词或中文意思…">
+          <div class="table-scroll"><table class="verb-table" id="verbTable"></table></div>
+        </div>
+        <div id="verbQuizView" hidden>
+          <div class="prog-row">
+            <span class="prog-label" id="verbProg">第 1/10 题</span>
+            <span class="prog-type" id="verbKind">过去式</span>
+          </div>
+          <div class="prog-track"><div class="prog-bar" id="verbBar"></div></div>
+          <div class="prompt">
+            <div class="prompt-kicker" id="verbKicker">写出过去式：</div>
+            <div class="prompt-text" id="verbPrompt"></div>
+            <div class="prompt-zh" id="verbZh"></div>
+          </div>
+          <div class="answer-row">
+            <input id="verbInput" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="在这里输入变形…">
+            <button type="button" class="btn primary" id="verbSubmit">检查</button>
+          </div>
+          <div class="keys-hint" id="verbHintLine">大小写不影响判分 · learnt 和 learned 都算对</div>
+          <div class="feedback" id="verbFeedback" hidden>
+            <div class="fb-head" id="verbFbHead"></div>
+            <div class="fb-answer" id="verbFbAnswer"></div>
+            <div class="fb-hint" id="verbFbHint"></div>
+            <div class="fb-actions">
+              <button type="button" class="btn ghost" id="verbRetry">再试一次</button>
+              <button type="button" class="btn primary" id="verbNext">下一题 →</button>
+            </div>
+          </div>
+        </div>
+        <div id="verbSummary" hidden></div>
+      </div>
+      <div class="card">
+        <h2>拼写规则</h2>
+        <p class="muted">加 -ed / -ing 时最容易错的地方。点开看例子。</p>
+        <div id="verbRules" class="accordion"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-phonetics">
+      <div class="card">
+        <h2>音标</h2>
+        <p class="muted">英式英语 48 个音（国内课堂常用的那一套）。点一个音标看口型和例词。喇叭读的是例词，不是单独的音素。</p>
+        <div id="ipaGroups"></div>
+        <div id="ipaDetail"></div>
+      </div>
+      <div class="card">
+        <div class="sec-head">
+          <div><h2>听音选词</h2><p class="muted">播放其中一个词，选出你听到的那个。两个词只差一个音。</p></div>
+        </div>
+        <div id="earBox"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <aside class="side">
+    <div class="card widget">
+      <div class="widget-head"><h3>学习记录</h3><span class="muted small-txt">最近 7 天</span></div>
+      <div class="chart" id="chart"></div>
+      <div class="widget-stats">
+        <div><span class="muted">本周正确率</span><b id="weekAccuracy">0%</b></div>
+        <div><span class="muted">本周做题</span><b id="weekTotal">0 题</b></div>
+        <div><span class="muted">待复习错题</span><b id="pendingWrong">0 题</b></div>
+      </div>
+    </div>
+    <div class="card widget today-goal">
+      <h3>今日目标</h3>
+      <div class="goal-row"><span>练习题</span><b id="goalQuiz">0 / 10</b></div>
+      <div class="prog-track thin"><div class="prog-bar" id="goalQuizBar" style="width:0%"></div></div>
+      <div class="goal-row"><span>单词卡</span><b id="goalCards">0 / 20</b></div>
+      <div class="prog-track thin"><div class="prog-bar alt" id="goalCardsBar" style="width:0%"></div></div>
+    </div>
+  </aside>
+</main>
+
+<script src="data/lessons.js"></script>
+<script src="data/vocab.js"></script>
+<script src="data/exercises.js"></script>
+<script src="data/pictures.js"></script>
+<script src="data/verbs.js"></script>
+<script src="data/phonetics.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
