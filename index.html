@@ -258,11 +258,26 @@
           <div><h2>动词变形</h2><p class="muted">过去式、过去分词、现在分词。不规则的整块记，规则的看下面的拼写说明。</p></div>
         </div>
         <div class="chips" id="verbMode">
-          <button type="button" class="chip active" data-mode="table">参考表</button>
+          <button type="button" class="chip active" data-mode="study">今日学习</button>
+          <button type="button" class="chip" data-mode="table">参考表</button>
           <button type="button" class="chip" data-mode="quiz">变形测验</button>
         </div>
+        <p class="muted small-txt" id="verbProgress">已学 0 / 112 个动词</p>
+        <div id="verbStudyView">
+          <div class="verb-study-bar">
+            <span class="muted" id="verbStudyLabel">今天的 5 个</span>
+            <button type="button" class="btn primary small" id="verbLearn">我学完了</button>
+            <button type="button" class="btn ghost small" id="verbMore">再学 5 个</button>
+          </div>
+          <div class="verb-study" id="verbStudyCards"></div>
+        </div>
+        <div class="chips" id="verbScope" hidden>
+          <button type="button" class="chip active" data-scope="today">今天的 5 个</button>
+          <button type="button" class="chip" data-scope="learned">已学过的</button>
+          <button type="button" class="chip" data-scope="all">随机全部</button>
+        </div>
         <div class="chips" id="verbFormChips" hidden></div>
-        <div id="verbTableView">
+        <div id="verbTableView" hidden>
           <div class="chips" id="verbFilter"></div>
           <input id="verbSearch" class="input" type="text" autocomplete="off" placeholder="搜索动词或中文意思…">
           <div class="table-scroll"><table class="verb-table" id="verbTable"></table></div>

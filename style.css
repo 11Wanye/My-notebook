@@ -507,6 +507,20 @@ body.wide .side{display:none}
 .verb-flag{font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 .verb-flag.irr{background:#fdeeed;color:#c2453b}
 .verb-flag.reg{background:#e6f6ec;color:#1f8a4c}
+.verb-study-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.verb-study{display:grid;gap:12px;margin-top:12px}
+.verb-card{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:#fff}
+.verb-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.verb-forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.verb-form{background:#f7fbfa;border-radius:12px;padding:8px 10px}
+.verb-form .lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.verb-form-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.verb-form-row b{font-size:17px}
+.verb-form .speak{width:32px;height:32px;flex:none}
+.verb-card .small-txt{margin:8px 0 0}
+@media (max-width:639px){
+  .verb-forms{grid-template-columns:1fr 1fr}
+}
 .ipa-sec{margin-top:16px}
 .ipa-sec h3{font-size:16px;color:var(--teal-d);margin-bottom:8px}
 .ipa-grid{display:flex;flex-wrap:wrap;gap:8px}

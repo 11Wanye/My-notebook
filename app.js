@@ -1563,10 +1563,176 @@ function selfEval(good) {
 }
 
 /* ---------- 动词变形 ---------- */
-let verbView = "table";
+let verbView = "study";
 let verbKindFilter = "全部";
 let verbForm = "past";
+let verbScope = "today";
+let verbBatch = 0;
+let verbDayIds = [];
 let vq = null;
+const VERB_LEARNED = "nce1.verbLearned";
+const VERB_DAY = "nce1.verbDay";
+
+function loadVerbLearned() {
+  const s = store.get(VERB_LEARNED, {});
+  return s && typeof s === "object" ? s : {};
+}
+function verbIsLearned(id) {
+  const s = loadVerbLearned()[id];
+  return !!(s && s.learned);
+}
+function renderVerbProgress() {
+  const el = $("#verbProgress");
+  if (!el) return;
+  let n = 0;
+  NCE_VERBS.forEach(v => { if (verbIsLearned(v.id)) n++; });
+  el.textContent = "已学 " + n + " / " + NCE_VERBS.length + " 个动词";
+}
+function interleaveVerbs(a, b) {
+  const out = [];
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) {
+    if (a[i]) out.push(a[i]);
+    if (b[i]) out.push(b[i]);
+  }
+  return out;
+}
+function verbStudyPool() {
+  const unI = [], unR = [], doneI = [], doneR = [];
+  NCE_VERBS.forEach(v => {
+    if (!verbIsLearned(v.id)) (v.irregular ? unI : unR).push(v);
+    else (v.irregular ? doneI : doneR).push(v);
+  });
+  return interleaveVerbs(unI, unR).concat(interleaveVerbs(doneI, doneR));
+}
+function pickVerbSlice(pool, salt) {
+  if (!pool.length) return [];
+  if (pool.length <= 5) return pool.slice();
+  /* 只在最前面几个里换起点，所以每天不同，但仍是最常见的那一批。 */
+  const starts = [0, 2, 4].filter(n => n + 5 <= pool.length);
+  const start = starts[hashStr(dateKey(0) + ":verbs:" + salt) % starts.length];
+  return pool.slice(start, start + 5);
+}
+function saveVerbDay() {
+  const today = dateKey(0);
+  const prev = store.get(VERB_DAY, {});
+  const history = (prev && prev.date === today && Array.isArray(prev.history)) ? prev.history.slice() : [];
+  verbDayIds.forEach(id => { if (history.indexOf(id) < 0) history.push(id); });
+  store.set(VERB_DAY, { date: today, batch: verbBatch, ids: verbDayIds.slice(), history: history });
+}
+function ensureVerbDay() {
+  const today = dateKey(0);
+  const saved = store.get(VERB_DAY, null);
+  if (saved && saved.date === today && Array.isArray(saved.ids) && saved.ids.length) {
+    const ids = saved.ids.filter(id => NCE_VERBS.some(v => v.id === id));
+    if (ids.length) {
+      verbBatch = saved.batch || 0;
+      verbDayIds = ids;
+      return;
+    }
+  }
+  verbBatch = 0;
+  verbDayIds = pickVerbSlice(verbStudyPool(), 0).map(v => v.id);
+  saveVerbDay();
+}
+function todayVerbSet() {
+  ensureVerbDay();
+  return verbDayIds.map(id => NCE_VERBS.find(v => v.id === id)).filter(Boolean);
+}
+function moreVerbs() {
+  const saved = store.get(VERB_DAY, {});
+  const history = new Set((saved.history || []).concat(verbDayIds));
+  verbBatch += 1;
+  const fresh = verbStudyPool().filter(v => !history.has(v.id));
+  const next = pickVerbSlice(fresh.length ? fresh : verbStudyPool(), verbBatch);
+  verbDayIds = next.map(v => v.id);
+  saveVerbDay();
+  renderVerbStudy();
+}
+function markVerbsLearned() {
+  const stats = loadVerbLearned();
+  const today = dateKey(0);
+  verbDayIds.forEach(id => { stats[id] = { learned: true, date: today }; });
+  store.set(VERB_LEARNED, stats);
+  renderVerbStudy();
+}
+function verbsForScope() {
+  if (verbScope === "learned") return NCE_VERBS.filter(v => verbIsLearned(v.id));
+  if (verbScope === "all") return NCE_VERBS.slice();
+  return todayVerbSet();
+}
+function renderVerbStudy() {
+  ensureVerbDay();
+  renderVerbProgress();
+  const verbs = todayVerbSet();
+  const done = verbs.length > 0 && verbs.every(v => verbIsLearned(v.id));
+  const learn = $("#verbLearn");
+  if (learn) {
+    learn.disabled = done;
+    learn.textContent = done ? "这组已学完" : "我学完了";
+  }
+  const label = $("#verbStudyLabel");
+  if (label) label.textContent = "第 " + (verbBatch + 1) + " 组 · 今天的 " + verbs.length + " 个";
+  const box = $("#verbStudyCards");
+  if (!box) return;
+  box.textContent = "";
+  verbs.forEach(v => {
+    const card = document.createElement("article");
+    card.className = "verb-card";
+    const head = document.createElement("div");
+    head.className = "verb-card-head";
+    const title = document.createElement("div");
+    const strong = document.createElement("b");
+    strong.className = "verb-base";
+    strong.textContent = v.base;
+    const zh = document.createElement("span");
+    zh.className = "muted";
+    zh.textContent = "　" + v.zh;
+    const flag = document.createElement("span");
+    flag.className = "verb-flag " + (v.irregular ? "irr" : "reg");
+    flag.textContent = v.irregular ? "不规则" : "规则";
+    title.append(strong, zh, flag);
+    if (verbIsLearned(v.id)) {
+      const tag = document.createElement("span");
+      tag.className = "verb-flag reg";
+      tag.textContent = "已学";
+      title.append(tag);
+    }
+    const sayAll = [v.base, formsOf(v.past)[0], formsOf(v.pp)[0], formsOf(v.ing)[0]].join(", ");
+    const actions = document.createElement("div");
+    actions.append(speakBtn(sayAll), starBtn(verbLine(v), v.zh, "动词变形", "phrase"));
+    head.append(title, actions);
+    const forms = document.createElement("div");
+    forms.className = "verb-forms";
+    [
+      ["原形", [v.base]],
+      ["过去式", formsOf(v.past)],
+      ["过去分词", formsOf(v.pp)],
+      ["-ing", formsOf(v.ing)]
+    ].forEach(([lab, list]) => {
+      const cell = document.createElement("div");
+      cell.className = "verb-form";
+      const l = document.createElement("span");
+      l.className = "lbl";
+      l.textContent = lab;
+      const row = document.createElement("div");
+      row.className = "verb-form-row";
+      const b = document.createElement("b");
+      b.textContent = list.join(" / ");
+      row.append(b, speakBtn(list[0]));
+      cell.append(l, row);
+      forms.append(cell);
+    });
+    card.append(head, forms);
+    if (v.note) {
+      const note = document.createElement("p");
+      note.className = "muted small-txt";
+      note.textContent = v.note;
+      card.append(note);
+    }
+    box.append(card);
+  });
+}
 
 function verbLine(v) {
   return v.base + " — " + formsOf(v.past)[0] + " — " + formsOf(v.pp)[0] + " — " + formsOf(v.ing)[0];
@@ -1611,12 +1777,15 @@ function makeVerbQuestion(v, form) {
 }
 function saveVq() {
   if (!vq) return;
-  store.set(KEY.vq, { items: vq.items, index: vq.index, phase: vq.phase, attempts: vq.attempts, scored: vq.scored || {}, form: verbForm });
+  store.set(KEY.vq, { items: vq.items, index: vq.index, phase: vq.phase, attempts: vq.attempts, scored: vq.scored || {}, form: verbForm, scope: verbScope });
 }
 function newVerbQuiz() {
+  const pool = verbsForScope();
+  const picked = shuffle(pool).slice(0, Math.min(QUIZ_SIZE, pool.length));
   vq = {
-    items: shuffle(NCE_VERBS).slice(0, QUIZ_SIZE).map(v => makeVerbQuestion(v, verbForm)),
-    index: 0, phase: "ask", attempts: {}, scored: {}
+    items: picked.map(v => makeVerbQuestion(v, verbForm)),
+    index: 0, phase: picked.length ? "ask" : "empty", attempts: {}, scored: {},
+    scope: verbScope, form: verbForm
   };
   saveVq();
   renderVerbQuiz();
@@ -1724,9 +1893,28 @@ function renderVerbQuiz() {
     b.onclick = () => { verbForm = f.id; newVerbQuiz(); };
     chips.append(b);
   });
+  $$("#verbScope .chip").forEach(b => b.classList.toggle("active", b.dataset.scope === verbScope));
   if (!vq) return;
   const view = $("#verbQuizView");
   const sum = $("#verbSummary");
+  const input = $("#verbInput");
+  if (!vq.items.length || vq.phase === "empty") {
+    view.hidden = verbView !== "quiz";
+    sum.hidden = true;
+    $("#verbProg").textContent = "没有题目";
+    $("#verbKind").textContent = "";
+    $("#verbBar").style.width = "0%";
+    $("#verbKicker").textContent = "变形测验";
+    $("#verbPrompt").textContent = verbScope === "learned" ? "还没有已学的动词。先在今日学习里点「我学完了」。" : "这个范围里暂时没有动词。";
+    $("#verbZh").textContent = "";
+    $("#verbFeedback").hidden = true;
+    input.value = "";
+    input.disabled = true;
+    $("#verbSubmit").disabled = true;
+    return;
+  }
+  input.disabled = false;
+  $("#verbSubmit").disabled = false;
   if (vq.phase === "done") {
     view.hidden = true;
     sum.hidden = false;
@@ -1743,7 +1931,6 @@ function renderVerbQuiz() {
   $("#verbKicker").textContent = item.kicker;
   $("#verbPrompt").textContent = item.promptBase || item.q;
   $("#verbZh").textContent = item.promptZh || "";
-  const input = $("#verbInput");
   input.placeholder = item.slots ? "三个形式用空格或 / 隔开" : "在这里输入变形…";
   $("#verbNext").textContent = vq.index + 1 >= n ? "看结果" : "下一题 →";
   if (vq.phase === "ask") {
@@ -1760,15 +1947,17 @@ function setVerbView(mode) {
   verbView = mode;
   $$("#verbMode .chip").forEach(c => c.classList.toggle("active", c.dataset.mode === mode));
   const quizOn = mode === "quiz";
-  $("#verbTableView").hidden = quizOn;
+  $("#verbStudyView").hidden = mode !== "study";
+  $("#verbTableView").hidden = mode !== "table";
+  $("#verbScope").hidden = !quizOn;
   $("#verbFormChips").hidden = !quizOn;
-  if (!quizOn) {
+  if (mode !== "quiz") {
     $("#verbQuizView").hidden = true;
     $("#verbSummary").hidden = true;
-    renderVerbTable();
-    return;
   }
-  if (!vq) newVerbQuiz();
+  if (mode === "study") { renderVerbStudy(); return; }
+  if (mode === "table") { renderVerbTable(); return; }
+  if (!vq || vq.scope !== verbScope) newVerbQuiz();
   else renderVerbQuiz();
 }
 function checkVerb(typed) {
@@ -2093,7 +2282,9 @@ function init() {
   renderPatterns();
   renderPic();
   renderVerbRules();
-  renderVerbTable();
+  ensureVerbDay();
+  renderVerbProgress();
+  setVerbView("study");
   renderIpa();
   renderEar(false);
 
@@ -2207,6 +2398,13 @@ function init() {
   $("#playAllBtn").onclick = () => { $("#playAllBtn").classList.contains("stop") ? stopPlaylist() : playAll(); };
 
   $$("#verbMode .chip").forEach(c => c.onclick = () => setVerbView(c.dataset.mode));
+  $$("#verbScope .chip").forEach(c => c.onclick = () => {
+    if (verbScope === c.dataset.scope) return;
+    verbScope = c.dataset.scope;
+    newVerbQuiz();
+  });
+  $("#verbLearn").onclick = markVerbsLearned;
+  $("#verbMore").onclick = moreVerbs;
   $("#verbSearch").addEventListener("input", renderVerbTable);
   let verbSnap = null;
   $("#verbSubmit").addEventListener("mousedown", () => { verbSnap = document.getElementById("verbInput").value; });
