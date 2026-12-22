@@ -1,5 +1,5 @@
 /**
- * 课文句型与语法 · 新概念英语第一册 第 1–36 课
+ * 课文句型与语法 · 新概念英语第一册 第 1–40 课
  * 
  * NCE_PAIRS：两课一组。单数课是课文，双数课是配套练习。
  *   lessons  课号，例如 "1–2"
@@ -194,6 +194,28 @@ window.NCE_PAIRS = [
       "He is swimming across the river."
     ],
     "grammar": "of 所有格；综合复习 Where…?、There be、现在进行时"
+  },
+  {
+    "lessons": "37–38",
+    "titles": "Making a bookcase 做书架\nWhat are you going to do? What are you doing now? 你准备做什么？你现在正在做什么？",
+    "patterns": [
+      "be going to — I'm going to paint the bookcase.",
+      "What are you going to do? — I'm going to do my homework.",
+      "What colour are you going to paint it? — I'm going to paint it pink.",
+      "What are you doing now? — I'm making a bookcase."
+    ],
+    "grammar": "一般将来：am/is/are + going to + 动词原形，表示打算或准备做的事"
+  },
+  {
+    "lessons": "39–40",
+    "titles": "Don't drop it! 别摔了！\nWhat are you going to do? 你准备做什么？",
+    "patterns": [
+      "Don't… — Don't drop the vase.",
+      "Give it to me. / Show it to her.",
+      "in front of — The vase is in front of the window.",
+      "What are you going to do with…? — I'm going to put it on the shelf."
+    ],
+    "grammar": "否定祈使句 Don't + 动词原形；代词作直接宾语时用 Give it to me"
   }
 ];
 
@@ -418,6 +440,66 @@ window.NCE_GRAMMAR = [
     "mistakes": [
       "漏 be 动词：✗ She sitting. → ✓ She is sitting.",
       "✗ He is swim. → ✓ He is swimming."
+    ]
+  },
+  {
+    "topic": "一般将来 be going to（L37–40）",
+    "points": [
+      [
+        "结构",
+        "am/is/are + going to + 动词原形：I'm going to paint the bookcase."
+      ],
+      [
+        "意思",
+        "表示打算、准备去做。I'm painting = 我正在漆；I'm going to paint = 我打算漆。"
+      ],
+      [
+        "疑问句",
+        "把 be 提到主语前：Are you going to paint it? / What are you going to do?"
+      ],
+      [
+        "否定句",
+        "be 后面加 not：She isn't going to paint the bookcase."
+      ],
+      [
+        "和现在进行时对比",
+        "What are you doing now? 问此刻正在做的事。What are you going to do? 问接下来打算做的事。"
+      ]
+    ],
+    "mistakes": [
+      "going to 后面用原形：✗ I'm going to painting. → ✓ I'm going to paint.",
+      "不要漏 be：✗ I going to paint it. → ✓ I'm going to paint it.",
+      "✗ What do you going to do? → ✓ What are you going to do?"
+    ]
+  },
+  {
+    "topic": "否定祈使句与 Give it to me（L39–40）",
+    "points": [
+      [
+        "Don't",
+        "Don't + 动词原形：Don't drop it. / Don't put it there."
+      ],
+      [
+        "提醒",
+        "Be careful! 用来提醒对方小心。"
+      ],
+      [
+        "双宾语",
+        "Give me the vase. 也可以说 Give the vase to me."
+      ],
+      [
+        "宾语是 it / them",
+        "代词放在动词后面，人放在 to 后面：Give it to me. Show it to her. Send them to him."
+      ],
+      [
+        "in front of",
+        "在……前面：The vase is in front of the window."
+      ]
+    ],
+    "mistakes": [
+      "✗ Don't dropping it. → ✓ Don't drop it.",
+      "✗ Give me it. → ✓ Give it to me.",
+      "✗ The vase is in front the window. → ✓ The vase is in front of the window."
     ]
   }
 ];

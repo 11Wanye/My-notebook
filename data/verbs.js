@@ -14,7 +14,7 @@
  * 追加动词：在 NCE_VERBS 末尾加一项。规则动词照抄一个现成的改单词即可。
  * 拼写说明在 NCE_VERB_RULES，给学生看，不参与判分。
  *
- * 词表从新概念第一册第 1–35 课的动词起头（be, have, do, go, come, look, sit…），
+ * 词表从新概念第一册第 1–40 课的动词起头（be, have, do, go, come, look, sit…），
  * 再补上最常见的不规则动词，方便后面课文直接用。
  */
 
@@ -131,7 +131,8 @@ window.NCE_VERBS = [
   { id: "arrive", base: "arrive", past: "arrived", pp: "arrived", ing: "arriving", zh: "到达", irregular: false },
   { id: "tidy", base: "tidy", past: "tidied", pp: "tidied", ing: "tidying", zh: "整理", irregular: false, note: "辅音 + y：tidied。" },
   { id: "die", base: "die", past: "died", pp: "died", ing: "dying", zh: "死", irregular: false, note: "ie 结尾加 -ing：把 ie 换成 y，dying。" },
-  { id: "travel", base: "travel", past: ["travelled", "traveled"], pp: ["travelled", "traveled"], ing: ["travelling", "traveling"], zh: "旅行", irregular: false, note: "英式双写 l：travelled / travelling。美式一个 l：traveled / traveling。" }
+  { id: "travel", base: "travel", past: ["travelled", "traveled"], pp: ["travelled", "traveled"], ing: ["travelling", "traveling"], zh: "旅行", irregular: false, note: "英式双写 l：travelled / travelling。美式一个 l：traveled / traveling。" },
+  { id: "paint", base: "paint", past: "painted", pp: "painted", ing: "painting", zh: "上漆，涂", irregular: false }
 ];
 
 window.NCE_VERB_RULES = [

@@ -1289,7 +1289,7 @@ function renderPatterns() {
   });
   const foot = document.createElement("p");
   foot.className = "muted";
-  foot.textContent = "学到第 37 课以后，在 data/lessons.js 的 NCE_PAIRS 末尾接着加 37–38、39–40。";
+  foot.textContent = "学到第 41 课以后，在 data/lessons.js 的 NCE_PAIRS 末尾接着加 41–42、43–44。";
   box.append(foot);
 }
 

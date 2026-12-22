@@ -1,5 +1,5 @@
 /**
- * 单词卡 · 新概念英语第一册 第 1–35 课
+ * 单词卡 · 新概念英语第一册 第 1–40 课
  * 
  * NCE_THEMES：主题顺序。筛选芯片按这个顺序排列。
  * NCE_CARDS：一张卡片一个单词或短语。
@@ -253,6 +253,12 @@ window.NCE_CARDS = [
     "en": "orange",
     "zh": "橘黄色",
     "ex": "Her dress is orange."
+  },
+  {
+    "theme": "颜色",
+    "en": "pink",
+    "zh": "粉红色",
+    "ex": "I'm going to paint the bookcase pink."
   },
   {
     "theme": "国籍",
@@ -603,6 +609,24 @@ window.NCE_CARDS = [
     "ex": "This bedroom's very untidy."
   },
   {
+    "theme": "描述词",
+    "en": "favourite",
+    "zh": "最喜欢的",
+    "ex": "Pink is her favourite colour."
+  },
+  {
+    "theme": "描述词",
+    "en": "careful",
+    "zh": "小心的",
+    "ex": "Be careful! Don't drop the vase."
+  },
+  {
+    "theme": "描述词",
+    "en": "hard",
+    "zh": "努力地",
+    "ex": "He is working hard."
+  },
+  {
     "theme": "房屋与家具",
     "en": "house",
     "zh": "房子",
@@ -741,6 +765,12 @@ window.NCE_CARDS = [
     "ex": "The pictures are on the wall."
   },
   {
+    "theme": "房屋与家具",
+    "en": "bookcase",
+    "zh": "书橱，书架",
+    "ex": "He is making a bookcase."
+  },
+  {
     "theme": "日常物品",
     "en": "pen",
     "zh": "钢笔",
@@ -835,6 +865,36 @@ window.NCE_CARDS = [
     "en": "newspaper",
     "zh": "报纸",
     "ex": "There are some newspapers on the table."
+  },
+  {
+    "theme": "日常物品",
+    "en": "hammer",
+    "zh": "锤子",
+    "ex": "Give me that hammer, please."
+  },
+  {
+    "theme": "日常物品",
+    "en": "homework",
+    "zh": "作业",
+    "ex": "I'm going to do my homework."
+  },
+  {
+    "theme": "日常物品",
+    "en": "dish",
+    "zh": "盘子，碟子",
+    "ex": "This dish is clean."
+  },
+  {
+    "theme": "日常物品",
+    "en": "vase",
+    "zh": "花瓶",
+    "ex": "Don't drop the vase."
+  },
+  {
+    "theme": "日常物品",
+    "en": "flower",
+    "zh": "花",
+    "ex": "Those flowers are lovely."
   },
   {
     "theme": "动作",
@@ -975,6 +1035,54 @@ window.NCE_CARDS = [
     "ex": "The dog is jumping."
   },
   {
+    "theme": "动作",
+    "en": "work",
+    "zh": "工作",
+    "ex": "She is working in the kitchen."
+  },
+  {
+    "theme": "动作",
+    "en": "make",
+    "zh": "做，制作",
+    "ex": "He is making a bookcase."
+  },
+  {
+    "theme": "动作",
+    "en": "paint",
+    "zh": "上漆，涂",
+    "ex": "I'm going to paint it pink."
+  },
+  {
+    "theme": "动作",
+    "en": "listen",
+    "zh": "听",
+    "ex": "Listen to me, please."
+  },
+  {
+    "theme": "动作",
+    "en": "drop",
+    "zh": "掉下，摔下",
+    "ex": "Don't drop the vase."
+  },
+  {
+    "theme": "动作",
+    "en": "show",
+    "zh": "给……看",
+    "ex": "Show me the magazine, please."
+  },
+  {
+    "theme": "动作",
+    "en": "send",
+    "zh": "送，寄",
+    "ex": "Send the book to her."
+  },
+  {
+    "theme": "动作",
+    "en": "take",
+    "zh": "带给，拿走",
+    "ex": "Take this book to your father."
+  },
+  {
     "theme": "户外与方位",
     "en": "garden",
     "zh": "花园",
@@ -1093,5 +1201,17 @@ window.NCE_CARDS = [
     "en": "into",
     "zh": "进入",
     "ex": "Some of them are going into the park."
+  },
+  {
+    "theme": "户外与方位",
+    "en": "front",
+    "zh": "前面",
+    "ex": "The front of the bookcase is pink."
+  },
+  {
+    "theme": "户外与方位",
+    "en": "in front of",
+    "zh": "在……前面",
+    "ex": "The vase is in front of the window."
   }
 ];

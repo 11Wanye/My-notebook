@@ -1,5 +1,5 @@
 /**
- * 练习题与问句框架 · 新概念英语第一册 第 1–35 课
+ * 练习题与问句框架 · 新概念英语第一册 第 1–40 课
  * 
  * NCE_GROUPS：今日练习的题库，分三组。
  *   A. 中译英   B. 填空   C. 改写
@@ -767,5 +767,137 @@ window.NCE_FRAMES = [
       }
     ],
     "note": ""
+  },
+  {
+    "no": "8",
+    "forms": [
+      "What are you going to do?",
+      "What is he/she going to do?"
+    ],
+    "examples": [
+      "What are you going to do? — I'm going to paint the bookcase.",
+      "What is she going to do? — She's going to do her homework."
+    ],
+    "answers": [
+      "I'm going to…",
+      "He's / She's going to…",
+      "They're going to…"
+    ],
+    "words": [
+      "you",
+      "he",
+      "she",
+      "they",
+      "George"
+    ],
+    "drills": [
+      {
+        "cue": "you",
+        "zh": "你",
+        "a": [
+          "What are you going to do?"
+        ]
+      },
+      {
+        "cue": "he",
+        "zh": "他",
+        "a": [
+          "What is he going to do?",
+          "What's he going to do?"
+        ]
+      },
+      {
+        "cue": "she",
+        "zh": "她",
+        "a": [
+          "What is she going to do?",
+          "What's she going to do?"
+        ]
+      },
+      {
+        "cue": "they",
+        "zh": "他们",
+        "a": [
+          "What are they going to do?"
+        ]
+      },
+      {
+        "cue": "George",
+        "zh": "乔治",
+        "a": [
+          "What is George going to do?",
+          "What's George going to do?"
+        ]
+      }
+    ],
+    "note": "going to 后面用动词原形。问的是打算做的事，不是此刻正在做的事。"
+  },
+  {
+    "no": "9",
+    "forms": [
+      "Are you going to…?",
+      "Is he/she going to…?"
+    ],
+    "examples": [
+      "Are you going to paint it? — Yes, I am.",
+      "Is she going to make a bookcase? — No, she isn't."
+    ],
+    "answers": [
+      "Yes, I am. / No, I'm not.",
+      "Yes, she is. / No, she isn't."
+    ],
+    "words": [
+      "paint it",
+      "put it on the shelf",
+      "do your homework",
+      "show her the magazine",
+      "send the book to him",
+      "take the vase"
+    ],
+    "drills": [
+      {
+        "cue": "paint it",
+        "zh": "给它上漆",
+        "a": [
+          "Are you going to paint it?"
+        ]
+      },
+      {
+        "cue": "put it on the shelf",
+        "zh": "把它放在架子上",
+        "a": [
+          "Are you going to put it on the shelf?"
+        ]
+      },
+      {
+        "cue": "do your homework",
+        "zh": "做作业",
+        "a": [
+          "Are you going to do your homework?"
+        ]
+      },
+      {
+        "cue": "show her the magazine",
+        "zh": "把杂志给她看",
+        "a": [
+          "Are you going to show her the magazine?"
+        ]
+      },
+      {
+        "cue": "send the book to him",
+        "zh": "把书寄给他",
+        "a": [
+          "Are you going to send the book to him?"
+        ]
+      },
+      {
+        "cue": "take the vase",
+        "zh": "拿走花瓶",
+        "a": [
+          "Are you going to take the vase?"
+        ]
+      }
+    ],
+    "note": "一般疑问句把 am/is/are 提到主语前。"
   }
 ];

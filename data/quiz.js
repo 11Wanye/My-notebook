@@ -1,5 +1,5 @@
 /**
- * 今日练习题库 · 新概念英语第一册第 1–35 课
+ * 今日练习题库 · 新概念英语第一册第 1–40 课
  *
  * 每一题：
  *   id     唯一编号。不要改已经发布的 id，否则这台浏览器里的做题记录会对不上。
@@ -11,7 +11,7 @@
  *   hint   答错时给的中文提示
  *
  * 追加题目：在 NCE_QUIZ 末尾加一项，并换一个新的 id。
- * 第 36 课以后的语法（例如 have got）先不要放进来。
+ * 只写到第 40 课。have got 在第 79 课，先不要放进来。
  */
 
 window.NCE_QUIZ = [
@@ -1958,5 +1958,453 @@ window.NCE_QUIZ = [
     "a": ["The aeroplane is flying over the river."],
     "hint": "fly → flying。",
     "id": "ing-56"
+  },
+  {
+    "topic": "a·an",
+    "kind": "填空",
+    "q": "This is ___ bookcase.",
+    "a": ["a"],
+    "hint": "bookcase 以辅音开头，用 a。",
+    "id": "aan-68"
+  },
+  {
+    "topic": "a·an",
+    "kind": "填空",
+    "q": "Give me ___ hammer.",
+    "a": ["a"],
+    "hint": "hammer 以辅音开头，用 a。",
+    "id": "aan-69"
+  },
+  {
+    "topic": "a·an",
+    "kind": "填空",
+    "q": "There is ___ vase on the shelf.",
+    "a": ["a"],
+    "hint": "vase 以辅音开头，用 a。",
+    "id": "aan-70"
+  },
+  {
+    "topic": "a·an",
+    "kind": "填空",
+    "q": "She is painting ___ bookcase.",
+    "a": ["a"],
+    "hint": "第一次提到这个书架，用 a bookcase。",
+    "id": "aan-71"
+  },
+  {
+    "topic": "a·an",
+    "kind": "填空",
+    "q": "This is ___ empty dish.",
+    "a": ["an"],
+    "hint": "empty 以元音开头，用 an。",
+    "id": "aan-72"
+  },
+  {
+    "topic": "a·an",
+    "kind": "填空",
+    "q": "He is going to paint ___ old bookcase.",
+    "a": ["an"],
+    "hint": "old 以元音开头，用 an。",
+    "id": "aan-73"
+  },
+  {
+    "topic": "a·an",
+    "kind": "填空",
+    "q": "This is ___ English bookcase.",
+    "a": ["an"],
+    "hint": "English 以元音开头，用 an。",
+    "id": "aan-74"
+  },
+  {
+    "topic": "a·an",
+    "kind": "中译英",
+    "q": "这是一个书架。",
+    "a": ["This is a bookcase.", "It's a bookcase."],
+    "hint": "书架是 bookcase，用 a。",
+    "id": "aan-75"
+  },
+  {
+    "topic": "a·an",
+    "kind": "中译英",
+    "q": "这是一把锤子。",
+    "a": ["This is a hammer.", "It's a hammer."],
+    "hint": "锤子是 hammer。",
+    "id": "aan-76"
+  },
+  {
+    "topic": "a·an",
+    "kind": "中译英",
+    "q": "架子上有一个花瓶。",
+    "a": ["There is a vase on the shelf.", "There's a vase on the shelf."],
+    "hint": "一个用 There is a。",
+    "id": "aan-77"
+  },
+  {
+    "topic": "a·an",
+    "kind": "中译英",
+    "q": "这是一个空盘子。",
+    "a": ["This is an empty dish.", "It's an empty dish."],
+    "hint": "empty 用 an。盘子是 dish。",
+    "id": "aan-78"
+  },
+  {
+    "topic": "a·an",
+    "kind": "中译英",
+    "q": "他打算漆一个旧书架。",
+    "a": ["He is going to paint an old bookcase.", "He's going to paint an old bookcase."],
+    "hint": "old 用 an。打算用 be going to。",
+    "id": "aan-79"
+  },
+  {
+    "topic": "-ing",
+    "kind": "填空",
+    "q": "She is ___ (paint) the bookcase.",
+    "a": ["painting"],
+    "hint": "paint 直接加 -ing：painting。",
+    "id": "ing-57"
+  },
+  {
+    "topic": "-ing",
+    "kind": "填空",
+    "q": "He is ___ (listen).",
+    "a": ["listening"],
+    "hint": "listen → listening。",
+    "id": "ing-58"
+  },
+  {
+    "topic": "-ing",
+    "kind": "填空",
+    "q": "They are ___ (work) hard.",
+    "a": ["working"],
+    "hint": "work → working。",
+    "id": "ing-59"
+  },
+  {
+    "topic": "-ing",
+    "kind": "填空",
+    "q": "She is ___ (drop) the vase.",
+    "a": ["dropping"],
+    "hint": "drop 双写 p：dropping。",
+    "id": "ing-60"
+  },
+  {
+    "topic": "-ing",
+    "kind": "填空",
+    "q": "He is ___ (make) a bookcase.",
+    "a": ["making"],
+    "hint": "make 去 e 再加 -ing：making。",
+    "id": "ing-61"
+  },
+  {
+    "topic": "-ing",
+    "kind": "填空",
+    "q": "She is ___ (show) me the magazine.",
+    "a": ["showing"],
+    "hint": "show → showing。",
+    "id": "ing-62"
+  },
+  {
+    "topic": "-ing",
+    "kind": "填空",
+    "q": "He is ___ (send) the book to his father.",
+    "a": ["sending"],
+    "hint": "send → sending。",
+    "id": "ing-63"
+  },
+  {
+    "topic": "-ing",
+    "kind": "中译英",
+    "q": "她正在给书架上漆。",
+    "a": ["She is painting the bookcase.", "She's painting the bookcase."],
+    "hint": "正在做：is painting。",
+    "id": "ing-64"
+  },
+  {
+    "topic": "-ing",
+    "kind": "中译英",
+    "q": "他正在努力工作。",
+    "a": ["He is working hard.", "He's working hard."],
+    "hint": "努力地是 hard，放在动词后面。",
+    "id": "ing-65"
+  },
+  {
+    "topic": "-ing",
+    "kind": "中译英",
+    "q": "她正在做书架。",
+    "a": ["She is making a bookcase.", "She's making a bookcase."],
+    "hint": "make → making。",
+    "id": "ing-66"
+  },
+  {
+    "topic": "-ing",
+    "kind": "中译英",
+    "q": "他正在听。",
+    "a": ["He is listening.", "He's listening."],
+    "hint": "listen → listening。",
+    "id": "ing-67"
+  },
+  {
+    "topic": "-ing",
+    "kind": "问句",
+    "q": "你在给书架上漆吗？",
+    "a": ["Are you painting the bookcase?"],
+    "hint": "正在做的疑问句：Are you painting…?",
+    "id": "ing-68"
+  },
+  {
+    "topic": "单复数",
+    "kind": "填空",
+    "q": "These ___ are lovely.",
+    "a": ["flowers"],
+    "hint": "these 后面用复数 flowers。",
+    "id": "num-44"
+  },
+  {
+    "topic": "单复数",
+    "kind": "填空",
+    "q": "The ___ are on the table.",
+    "a": ["dishes"],
+    "hint": "dish 的复数是 dishes。",
+    "id": "num-45"
+  },
+  {
+    "topic": "单复数",
+    "kind": "填空",
+    "q": "There are two ___ on the shelf.",
+    "a": ["vases"],
+    "hint": "two 后面用复数 vases。",
+    "id": "num-46"
+  },
+  {
+    "topic": "单复数",
+    "kind": "中译英",
+    "q": "这些花很漂亮。",
+    "a": ["These flowers are lovely."],
+    "hint": "这些用 these，花的复数是 flowers。",
+    "id": "num-47"
+  },
+  {
+    "topic": "单复数",
+    "kind": "中译英",
+    "q": "桌子上有三个盘子。",
+    "a": ["There are three dishes on the table."],
+    "hint": "dish → dishes。多个用 There are。",
+    "id": "num-48"
+  },
+  {
+    "topic": "单复数",
+    "kind": "中译英",
+    "q": "那些花瓶是粉色的。",
+    "a": ["Those vases are pink."],
+    "hint": "那些用 those，vase → vases。",
+    "id": "num-49"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "你打算做什么？",
+    "a": ["What are you going to do?"],
+    "hint": "打算：What are you going to do?",
+    "id": "q-43"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "他打算做什么？",
+    "a": ["What is he going to do?", "What's he going to do?"],
+    "hint": "he 用 is：What is he going to do?",
+    "id": "q-44"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "她打算做什么？",
+    "a": ["What is she going to do?", "What's she going to do?"],
+    "hint": "she 用 is。",
+    "id": "q-45"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "他们打算做什么？",
+    "a": ["What are they going to do?"],
+    "hint": "they 用 are。",
+    "id": "q-46"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "你打算把它漆成什么颜色？",
+    "a": ["What colour are you going to paint it?", "What color are you going to paint it?"],
+    "hint": "What colour + are you going to paint it?",
+    "id": "q-47"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "你打算怎么处理那个花瓶？",
+    "a": ["What are you going to do with that vase?"],
+    "hint": "怎么处理：What are you going to do with…?",
+    "id": "q-48"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "你打算把花瓶放在哪里？",
+    "a": ["Where are you going to put the vase?"],
+    "hint": "哪里用 Where。",
+    "id": "q-49"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "你打算给它上漆吗？",
+    "a": ["Are you going to paint it?"],
+    "hint": "把 Are 提到 you 前面。",
+    "id": "q-50"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "她打算做书架吗？",
+    "a": ["Is she going to make a bookcase?"],
+    "hint": "she 用 Is。",
+    "id": "q-51"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "他们打算做作业吗？",
+    "a": ["Are they going to do their homework?"],
+    "hint": "作业是 homework，他们的是 their。",
+    "id": "q-52"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "你现在在做什么？",
+    "a": ["What are you doing now?", "What are you doing?"],
+    "hint": "此刻正在做：What are you doing now?",
+    "id": "q-53"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "乔治打算做什么？",
+    "a": ["What is George going to do?", "What's George going to do?"],
+    "hint": "人名当单数，用 is。",
+    "id": "q-54"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "你打算把花给谁？",
+    "a": ["Who are you going to give the flowers to?"],
+    "hint": "给谁用 Who。",
+    "id": "q-55"
+  },
+  {
+    "topic": "问句",
+    "kind": "问句",
+    "q": "这是你最喜欢的颜色吗？",
+    "a": ["Is this your favourite colour?", "Is this your favorite colour?", "Is this your favourite color?", "Is this your favorite color?"],
+    "hint": "最喜欢的是 favourite。",
+    "id": "q-56"
+  },
+  {
+    "topic": "其他",
+    "kind": "中译英",
+    "q": "我打算给书架上漆。",
+    "a": ["I'm going to paint the bookcase.", "I am going to paint the bookcase."],
+    "hint": "打算：be going to + 原形 paint。",
+    "id": "oth-36"
+  },
+  {
+    "topic": "其他",
+    "kind": "中译英",
+    "q": "我打算把它漆成粉色。",
+    "a": ["I'm going to paint it pink.", "I am going to paint it pink."],
+    "hint": "paint it pink：把它漆成粉色。",
+    "id": "oth-37"
+  },
+  {
+    "topic": "其他",
+    "kind": "中译英",
+    "q": "她不打算漆书架。",
+    "a": ["She is not going to paint the bookcase.", "She isn't going to paint the bookcase.", "She's not going to paint the bookcase."],
+    "hint": "否定：isn't going to。",
+    "id": "oth-38"
+  },
+  {
+    "topic": "其他",
+    "kind": "中译英",
+    "q": "别摔了！",
+    "a": ["Don't drop it!", "Do not drop it!"],
+    "hint": "否定祈使句：Don't + 原形。",
+    "id": "oth-39"
+  },
+  {
+    "topic": "其他",
+    "kind": "中译英",
+    "q": "小心！",
+    "a": ["Be careful!"],
+    "hint": "Be careful!",
+    "id": "oth-40"
+  },
+  {
+    "topic": "其他",
+    "kind": "中译英",
+    "q": "把它给我。",
+    "a": ["Give it to me."],
+    "hint": "宾语是 it 时说 Give it to me。",
+    "id": "oth-41"
+  },
+  {
+    "topic": "其他",
+    "kind": "中译英",
+    "q": "花瓶在窗户前面。",
+    "a": ["The vase is in front of the window."],
+    "hint": "在……前面：in front of。",
+    "id": "oth-42"
+  },
+  {
+    "topic": "其他",
+    "kind": "中译英",
+    "q": "别把花瓶放在桌子上。",
+    "a": ["Don't put the vase on the table.", "Do not put the vase on the table."],
+    "hint": "Don't put…",
+    "id": "oth-43"
+  },
+  {
+    "topic": "其他",
+    "kind": "中译英",
+    "q": "我打算把花瓶放在架子上。",
+    "a": ["I'm going to put the vase on the shelf.", "I am going to put the vase on the shelf."],
+    "hint": "going to put。",
+    "id": "oth-44"
+  },
+  {
+    "topic": "其他",
+    "kind": "中译英",
+    "q": "把花给她。",
+    "a": ["Give her the flowers.", "Give the flowers to her."],
+    "hint": "两种语序都可以。",
+    "id": "oth-45"
+  },
+  {
+    "topic": "其他",
+    "kind": "中译英",
+    "q": "把这本杂志给她看。",
+    "a": ["Show her the magazine.", "Show the magazine to her."],
+    "hint": "给……看：show。",
+    "id": "oth-46"
+  },
+  {
+    "topic": "其他",
+    "kind": "中译英",
+    "q": "把这本书带给你父亲。",
+    "a": ["Take this book to your father.", "Take the book to your father."],
+    "hint": "带给：take … to …",
+    "id": "oth-47"
   }
 ];
